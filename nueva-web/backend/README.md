@@ -275,3 +275,16 @@ Tras guardar localmente, el servidor intenta la entrega autorizada a CONTROL. Si
 La Site de demostración continúa siendo una exportación estática: permite explorar el widget y los pasos y abrir un mensaje revisado para WhatsApp, pero indica que la conversación y la recepción están desactivadas. Para funcionar las 24 horas necesita ejecutar este Django en un alojamiento persistente con HTTPS, secreto de sesión, base privada/copias, SMTP si se desean avisos, clave OpenAI, privacidad revisada y antivirus para archivos. La integración limitada de CONTROL ya está disponible. No se ha sustituido el dominio actual.
 
 Validación: 88 pruebas Django y 35 de JavaScript (incluido el receptor), comprobación de interfaz con DOM simulado a 1280/375 px y 78 páginas exportadas con enlaces válidos. La infraestructura no ofrece `cua_repl.js`; no hubo revisión visual en navegador real ni un análisis real de IA. No presentar la prueba estática como asistente activo.
+
+
+## Auditoría y correcciones del 22/11/2026
+
+El seguimiento vigente, prioridades, costes por confirmar y plan de las seis fases están al principio de `../ESTADO.md`; métricas resumidas en `audit/audit-2026-11-22.json`. Esta entrega no se publica automáticamente en producción. Se conserva la separación entre web pública y ROMILUZ CONTROL.
+
+El contenedor prepara estáticos durante el build y se comprueba sin datos reales mediante `docker run --rm --entrypoint python <imagen> scripts/check_container.py`. El script usa una base desechable, no abre puertos y no envía solicitudes comerciales. El Dockerfile admite opcionalmente `--secret id=pip_ca,src=<bundle de confianza>` en entornos con CA corporativa; ese bundle solo se monta durante la instalación, sin desactivar TLS ni guardarse en la imagen. La exclusión básica de `.env` y datos privados ya existía y se ha ampliado, conservando `.env.example` como configuración pública de ejemplo.
+
+Pillow se ha actualizado a 13.0.0, comprobado con la batería completa. Logo y vivienda usan derivados WebP sin pérdida; los PNG originales se conservan como fuentes. No se han cambiado sus píxeles, dimensiones o transparencia. El ahorro de tamaño del inicio es una medida de recursos referenciados, no una medición de navegación real.
+
+Las tarifas de mercado ya no se incluyen en el JSON de las herramientas. La comparación se hace en el servidor; el visitante ve el resultado orientativo sin compañía. La instantánea comercial está en su sesión del servidor (máximo ocho, caducidad de una hora) y solo se agrega a notas internas de su solicitud válida. El token de la consulta contiene únicamente un identificador opaco y el resumen público. Una oferta manual introducida por el visitante sigue pudiendo calcularse localmente en la prueba estática. Las copias se rechazan en todo el checkout, no solo en `nueva-web/`. El límite por IP se actualiza atómicamente y GitHub comprueba todos los tests JavaScript y el contenedor.
+
+La persistencia, limpieza de sesiones/conversaciones, retención de archivos y restauración real deben concretarse antes del lanzamiento. El extractor de facturas necesita también un límite global/control de complejidad antes de activarse; el contador global del asistente no constituye una cuota monetaria para todos los usos de IA.

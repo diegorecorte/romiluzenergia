@@ -1,0 +1,64 @@
+{
+  "date": "2026-11-22",
+  "base_commit": "70f2e253ba9f70b134c85d220b68c0f34ab350a6",
+  "branch": "nueva-web-romiluz",
+  "production_changed": false,
+  "site_deployed_this_phase": false,
+  "database_migrations_added": false,
+  "tests": {
+    "django_before": 88,
+    "django_after": 95,
+    "node": 35,
+    "static_pages": 78,
+    "browser_visual_run": false,
+    "real_openai_call": false,
+    "real_deye_plant_call": false,
+    "assistant_dom_logical_widths": [
+      1280,
+      768,
+      375
+    ]
+  },
+  "images": {
+    "before": {
+      "home_referenced_image_bytes": 5292384,
+      "generic_descriptions": 23,
+      "repeated_titles": {
+        "Compara tu factura | ROMILUZ": 2,
+        "ROMILUZ Energía Renovable | ROMILUZ": 2
+      }
+    },
+    "after": {
+      "home_referenced_image_bytes": 3968607,
+      "generic_descriptions": 16,
+      "repeated_titles": {
+        "ROMILUZ Energía Renovable | ROMILUZ": 2
+      }
+    },
+    "saved_bytes": 1323777,
+    "reduction_percent": 25.01
+  },
+  "control_probe": {
+    "configured": true,
+    "key_file_private_mode": "0o600",
+    "http_status": 200,
+    "probe_ready": true
+  },
+  "vercel_projects_for_web_repo_in_queried_scope": 0,
+  "private_site_version_unchanged": 37,
+  "container": {
+    "debug": false,
+    "uid": 10001,
+    "static_manifest": true,
+    "sensitive_files_excluded": true,
+    "django_warnings": [
+      "security.W005",
+      "security.W021"
+    ]
+  },
+  "dependencies": {
+    "pillow_before": "12.3.0",
+    "pillow_after": "13.0.0",
+    "osv_advisories_for_pillow_after": []
+  }
+}

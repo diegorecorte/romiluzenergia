@@ -1,5 +1,100 @@
 # Estado de requisitos ROMILUZ
 
+## Seguimiento vigente — auditoría del 22/11/2026
+
+**Proyecto auditado:** web pública de ROMILUZ, repositorio `diegorecorte/romiluzenergia`, rama `nueva-web-romiluz`, base `70f2e25`. ROMILUZ CONTROL es una aplicación independiente: se ha consultado el estado de su recepción, sin modificar su código, base de datos ni registros. Esta entrega contiene auditoría, plan y correcciones seguras de la fase 1; no completa las seis fases ni activa la IA/monitorización.
+
+**Publicación:** no se ha desplegado esta entrega, cambiado DNS ni publicado el dominio. La Site conserva la versión privada 37, accesible solo por su propietario. El dominio actual continúa en su alojamiento anterior. Los cambios se guardan en la rama de desarrollo; no se integran en `main`. No se han ejecutado migraciones de producción ni contratado servicios.
+
+### Arquitectura e inventario comprobados
+
+- Backend Django 5.2.19 / Python 3.12; plantillas HTML y JavaScript sin framework de SPA. SQLite y archivos privados bajo un directorio configurable fuera de las rutas públicas. Autenticación, sesiones, permisos y administración de Django. Docker/Gunicorn/WhiteNoise preparados para alojamiento Python con disco persistente. La actualización de seguridad de esta entrega fija Pillow 13.0.0.
+- Demostración: exportación estática en ChatGPT Sites, con noindex y recepción/acceso/IA desactivados. GitHub conserva código, pero no ejecuta el servidor Django. La consulta de Vercel por URL de este repositorio devuelve cero proyectos en la cuenta consultada; esto no descarta otras cuentas/equipos. No se han creado recursos en Vercel.
+- Supabase se utiliza para la recepción de solicitudes en CONTROL; la base de la web sigue siendo SQLite. Receptor `romiluz-web-intake` activo, versión 2; API general de CONTROL activa, versión 10, sin cambios. Prueba autenticada no escritora del receptor y conexión a su base: HTTP 200, `ready=true`. No se ha dado de alta ningún cliente para esta auditoría.
+- Revisión estática del código propio: 53 archivos Python iniciales, 364 definiciones y 16 archivos JavaScript propios sin errores de sintaxis. Se inventariaron plantillas, modelos, rutas, formularios, migraciones, comandos, configuración, integración, maquetas anteriores y recursos. Las bibliotecas vendorizadas no se han reescrito. Los HTML de la raíz y la maqueta de `nueva-web/` son históricos; la implementación activa es `nueva-web/backend/`. No se han eliminado.
+- Exportación de 78 páginas con enlaces/recursos locales comprobados. Comprobación estructural de H1, ALT, nombres de botones e identificadores. Las comprobaciones de estructura y DOM no equivalen a una auditoría WCAG completa ni a una prueba visual real.
+
+### Estado por funcionalidad
+
+Estados usados: **Pendiente**, **En desarrollo**, **Terminado**, **Probado**, **Publicado** y **Bloqueado por credenciales o permisos**. «Probado» indica el alcance expresado en cada fila, no disponibilidad comercial. «Publicado» se reserva al entorno que realmente contiene esa función; la prueba estática y el dominio actual son entornos distintos.
+
+| Funcionalidad | Estado actual y problema | Mejora / siguiente acción | Prioridad | Dificultad | Coste operativo previsto |
+|---|---|---|---|---|---|
+| Portada, servicios, marcas y catálogo | Publicado en prueba privada; estructura y rutas probadas; comparación visual pendiente | Conservar diseño y navegación; revisar en navegador real | P1 | Media | Alojamiento / tráfico |
+| Asistente visual, saludo y WhatsApp | Publicado en prueba privada; DOM probado; IA no activa | Revisar ordenador/tablet/móvil y completar activación | P1 | Baja-media | Bajo, salvo alojamiento |
+| Conversación IA real | Bloqueado por credenciales o permisos; adaptador probado con respuestas simuladas; creación de clave rechazada sin motivo detallado | Resolver acceso de OpenAI, alojamiento y privacidad; una prueba real acotada antes de activar | P1 | Media | Variable por uso, sujeto a límites |
+| Factura PDF con IA | Bloqueado por credenciales o permisos y antivirus; extracción simulada probada | Añadir límite global específico y control de tamaño/complejidad del documento antes de producción; validar campos con factura autorizada | P1 | Media-alta | Variable por documentos / tokens |
+| Contacto y solicitudes privadas | Probado en servidor temporal; recepción no activa en Site estática | SMTP, identidad legal, revisión de privacidad, antivirus y prueba de entrega | P1 | Media | Alojamiento, correo y almacenamiento |
+| Recepción de solicitudes en CONTROL | Receptor publicado previamente y conexión no escritora comprobada; solo asistente usa este canal | Reutilizar canal para otras solicitudes cuando corresponda, con consentimiento e idempotencia | P1 | Media | Uso de infraestructura existente |
+| Duplicados / conciliación con clientes | Probado el reintento de una misma solicitud; una persona en otra sesión puede crear otro lead | No crear clientes generales automáticamente; detección interna de candidatos y revisión humana, sin revelar coincidencias al visitante | P1 | Media | Bajo / administración |
+| Comparador de tarifas | Probado con tarifas de prueba; nombres comerciales expuestos en versión anterior, corregido en esta rama | Resultado público sin compañía; instantánea privada para el personal; cargar fuentes y vigencia reales | P1 | Media | Mantenimiento de tarifas y servidor |
+| Informa Energía | Bloqueado por documentación/permisos de integración | Obtener contrato técnico/API o fuente de tarifas autorizada; no automatizar el portal de agentes sin soporte confirmado | P1 | Alta | Por confirmar con proveedor |
+| Ahorro fotovoltaico / PVGIS | Publicado en prueba privada; cálculos probados; usa referencias municipales con supuestos | Añadir orientación, cubierta, horarios y validación del dimensionado; no confundir equivalencia anual con diseño horario | P2 | Media | Consultas con caché / mantenimiento |
+| Distribución de paneles | Publicado en prueba privada; esquema y límites probados | Mantener carácter preliminar; sombras, estructura y normativa requieren estudio técnico | P2 | Media | Bajo |
+| Configurador de recarga | Publicado en prueba privada; fases/potencia/modelos probados; solicitud aún básica | Añadir garaje comunitario/unifamiliar, ubicación, potencia contratada y balanceo dinámico | P1 | Media | Bajo / revisión comercial |
+| Batería y backup | Publicado en prueba privada; energía, reserva y sobrecarga probadas | Añadir consumo nocturno y recomendación de capacidad; compatibilidad y arranques requieren validación | P2 | Media | Bajo |
+| Financiación | Publicado en prueba privada; cálculo probado; solo estimación parcial | Validar comisiones, seguros, límites y condiciones; no presentar TAE/oferta desconocida | P2 | Baja-media | Mantenimiento comercial |
+| Área privada existente | Probado aislamiento de clientes y descargas; sin despliegue persistente | Reutilizar cuentas, instalaciones, actualizaciones y documentos para ROMILUZ Mi Energía | P1 | Media | Servidor / almacenamiento |
+| ROMILUZ Mi Energía: monitorización | Pendiente; sin adaptador ni lecturas reales | Autorización por instalación, panel con estados de disponibilidad y series reales; no usar la vivienda simulada como telemetría | P1 | Alta | API, caché, históricos y servidor |
+| DeyeCloud | Bloqueado por credenciales, permiso de planta y contrato técnico | Primera integración exclusivamente de lectura, una planta autorizada, unidades y fechas verificadas | P1 | Alta | Cuotas/condiciones por confirmar |
+| PWA / acceso desde móvil | Pendiente | Evaluar instalación de la interfaz; no cachear APIs, sesiones, documentos o lecturas privadas en un service worker | P2 | Media | Bajo; privacidad por revisar |
+| Garantías, equipos e histórico | Documentos/actualizaciones implementados; no todo estructurado | Equipos instalados, fecha y garantías por instalación; validar datos con personal | P2 | Media | Administración / almacenamiento |
+| Averías y fotografías | Probado servidor con validación y archivos privados; Site no recibe | Reutilizar diagnóstico; conexión con CONTROL y seguimiento por cliente pendientes | P1 | Media | Atención técnica / almacenamiento |
+| Mantenimiento y revisiones | En desarrollo: fecha de revisión y solicitudes básicas; sin planes ni recordatorios automáticos | Definir planes/precios, estados de incidencias y avisos consentidos; no cobrar ni programar sin validación | P2 | Media-alta | Decisión comercial / atención |
+| Afiliación y tienda | Publicado catálogo de prueba; acuerdos/enlaces aprobados administrables y probados; sin ofertas reales precargadas | Confirmar proveedores, dominios, condiciones y comisión; pago/envío en proveedor | P2 | Media | Acuerdos comerciales por confirmar |
+| Proyectos y SEO local | Gestión implementada; faltan casos auténticos seleccionados | Publicar trabajos con autorización, fotos reales y datos técnicos; contenidos útiles por zona real de servicio | P1 | Media | Trabajo editorial continuo |
+| Reseñas y redes | Enlaces publicados en prueba; importador probado con dobles; sin sincronización real | OAuth Google, enlaces individuales y LinkedIn oficial pendientes | P2 | Media | APIs / mantenimiento |
+| Seguridad de archivos y cuentas | Probados CSRF, permisos, aislamiento y validación; servicios reales pendientes | Restauración, retención, limpieza de archivos huérfanos en fallos de escritura y registros operativos antes de lanzar | P1 | Media | Operación y almacenamiento |
+| Empaquetado y dependencias | Probado contenedor corregido; exclusión básica de secretos ya existía | Mantener controles y parches; no empaquetar bases/secretos | P0 | Baja | Bajo |
+| SEO técnico y rendimiento | En desarrollo; noindex deliberado; imágenes y algunos metadatos mejorados | Datos estructurados tras validar identidad; Search Console, redirecciones e indexación solo al lanzar | P1/P2 | Media | Editorial / medición |
+
+### Hallazgos y correcciones de esta entrega
+
+| ID | Hallazgo verificado antes del cambio | Corrección y evidencia | Estado |
+|---|---|---|---|
+| A01 | Pillow 12.3.0 aparece en rangos de avisos de OSV con corrección en 13.0.0 | Actualizado a 13.0.0 y probado en entorno aislado y contenedor. Consulta OSV para 13.0.0: sin avisos devueltos en esta fecha; no es garantía frente a futuras vulnerabilidades | Probado |
+| A02 | Dockerfile no preparaba el manifiesto de estáticos exigido con DEBUG=0 | `collectstatic` durante construcción, con directorio privado temporal, timeout 120 s y smoke test sin publicar puertos. Ocho rutas y estáticos devuelven 200, usuario no root y secretos/bases excluidos | Probado |
+| A03 | La exclusión de secretos ya existía, pero faltaba excluir entornos y dependencias auxiliares | Ampliado `.dockerignore`, manteniendo protección de SQLite y el ejemplo de configuración. **Se corrige el hallazgo inicial erróneo de que no existía exclusión básica** | Probado |
+| A04 | Tarifas/comercializadoras se enviaban en la configuración pública, respuesta del comparador y resumen firmado | Tarifas solo en servidor. Mejor resultado público sin marca/enlace/condiciones identificativas; instantánea privada por sesión, caducidad de una hora y máximo ocho. Solo se incorpora a notas internas de una solicitud válida y de la misma sesión | Probado |
+| A05 | Límite por IP comprobaba el contador antes de incrementarlo | Incremento y reinicio condicionales atómicos. Pruebas de límite, caducidad e IP real, sin confiar en X-Forwarded-For arbitrario | Probado |
+| A06 | La copia rechazaba `nueva-web/`, pero aceptaba otras carpetas dentro del repositorio | Se rechaza todo el checkout como destino. La copia sigue siendo privada y requiere política de conservación/restauración | Probado |
+| A07 | GitHub ejecutaba solo dos archivos de pruebas JavaScript | Ahora ejecuta los 35 tests Node, sintaxis de todo el JS propio y construcción/prueba del contenedor, además de Django | Probado localmente; GitHub lo ejecuta en la rama de desarrollo |
+| A08 | Logo y vivienda de referencia sumaban 4.369.397 bytes; el inicio referenciaba 5.292.384 bytes de imágenes únicas | WebP sin pérdida, mismos tamaños, transparencia y píxeles; originales conservados. Inicio: 3.968.607 bytes, ahorro 1.323.777 bytes (25,01 %). Es tamaño referenciado, no transferencia efectiva ni puntuación Lighthouse | Probado |
+| A09 | 23 páginas usaban la descripción genérica; título del formulario y calculadora de factura repetido | Descripciones específicas en herramientas/contacto y título distinto de calculadora. Quedan 16 genéricas para fase editorial; duplicado residual de acceso privado noindex es un alias de la demostración | Probado |
+
+La construcción inicial en Docker se detuvo por la CA del proxy del entorno. Se ha resuelto aportando el almacén de confianza mediante un secreto opcional de BuildKit, solo durante la instalación; **no** deshabilitando TLS ni incorporando esa CA a la imagen. El build normal sigue usando la confianza del sistema. Se mantienen advertencias Django `security.W005` y `security.W021` (HSTS para subdominios/preload): deben decidirse con el inventario de dominios al lanzar, no activarse a ciegas para eliminar avisos.
+
+### Plan de implementación y dependencias
+
+| Fase / orden | Entrega verificable | Impacto comercial | Dependencias y cierre | Dificultad | Coste operativo |
+|---|---|---|---|---|---|
+| 1. Auditoría y correcciones | Esta tabla, inventario, parches, CI y prueba de contenedor | Alto: evita lanzar un servidor incompleto y protege datos | Revisión visual real de ordenador/tablet/móvil y CI remoto antes de aprobar publicación | Baja-media | Desarrollo y pruebas; sin servicios nuevos contratados |
+| 2. Captación | Servidor persistente, asistente real, formularios, límites globales comunes, observabilidad sin contenido personal y entrega a CONTROL | Alto: solicitudes comerciales atendidas | Alojamiento/volumen, clave OpenAI válida, identidad y privacidad revisadas, SMTP/antivirus, primera prueba autorizada completa | Media-alta | Fijo de alojamiento + variable de IA/correo/archivos; importes pendientes |
+| 3. ROMILUZ Mi Energía | Reutilizar área privada, autorización por instalación, equipos/documentos e integración Deye de lectura | Alto: fidelización y soporte | Cuenta/app Deye autorizada, una planta de prueba, contrato de API, región, unidades y frecuencia/cuotas verificadas; prueba con dos clientes y plantas ajenas denegadas | Alta | API/caché/históricos/servidor; condiciones Deye pendientes |
+| 4. Herramientas energéticas | Completar entradas y solicitudes de solar, factura, recarga y backup sin reconstruir calculadoras | Alto: estudios mejor preparados | Precios y tarifas verificadas; revisión técnica del dimensionado y costes | Media | Bajo de cálculo; actualización de datos y documentos/IA si se usa |
+| 5. Servicios recurrentes | Incidencias privadas, mantenimiento, ampliaciones y avisos consentidos | Medio-alto: recurrencia | Planes/precios aprobados, estados de trabajo y datos reales de instalaciones; sin citas o cobros automáticos | Media-alta | Atención técnica, avisos y conservación de archivos |
+| 6. Crecimiento | Casos reales, contenidos locales útiles, metadatos, datos estructurados, afiliación y medición | Alto sostenido | Identidad pública validada, consentimiento para fotos/reseñas, acuerdos con proveedores y aprobación del lanzamiento | Media y continua | Contenido, medición y acuerdos; no se han presupuestado campañas |
+
+**Regla de costes:** no hay precios mensuales inventados ni promesas de ahorro. Antes de contratar alojamiento, ampliar capacidad o activar una API de pago se verificará su precio, cuota y límite operativo. SQLite requiere disco persistente y una política de copias; no se trasladará a un entorno efímero sin resolver persistencia. Una futura migración de base se hará con copia, ensayo de restauración y autorización para producción.
+
+**Deye — investigación inicial:** el [portal oficial](https://developer.deyecloud.com/) anuncia OpenAPI, gestión de aplicaciones y monitorización de consumo de API; [buenas prácticas](https://developer.deyecloud.com/best-practices). Su interfaz depende de JavaScript/autorización: el contrato completo y los permisos de una planta no se han validado en esta sesión. No se han inventado rutas, campos, límites ni credenciales. La primera implementación permitirá solo lectura, con acceso verificado en backend antes de consultar el proveedor, vínculo local usuario–instalación–planta, caché de frecuencia acordada y lecturas con fuente/unidad/hora. Valor no disponible será distinto de cero; histórico, lectura reciente, dato caducado y ausencia de comunicación se distinguirán. Las API de control/escritura quedarán excluidas. No hay aún adaptador ni prueba real con una planta Deye, Huawei o Victron.
+
+**Bloqueos concretos:** OpenAI no tiene clave válida configurada y su conector rechazó las creaciones anteriores sin detalle; no se ha vuelto a intentar en esta auditoría. Faltan alojamiento persistente de la nueva web, cuenta operativa del personal, privacidad/identidad legal revisadas, SMTP y antivirus. Deye requiere credenciales y planta autorizada. Informa Energía necesita integración documentada. Faltan datos comerciales y acuerdos para ofertas, mantenimiento/afiliación, fichas de proyectos auténticos y sincronización Google/redes.
+
+### Verificación y límites de esta fase
+
+- Base anterior: 88 pruebas Django + 35 Node correctas. Después de los cambios: **95 Django + 35 Node correctas**, con siete regresiones nuevas; migraciones coherentes y ninguna migración de esquema añadida.
+- Exportación local antes/después: 78 páginas con enlaces/recursos válidos; H1, ALT, nombres de botones, IDs y noindex comprobados. Los tokens y documentos privados no se exportan. Derivados de imagen comparados con los píxeles originales.
+- Interacción del asistente repetida con DOM simulado a 1280/768/375 px: saludo, consentimiento, mensajes con servidor simulado, cuatro pasos, WhatsApp autorizado y reinicio correctos. No es una prueba de renderizado real.
+- Contenedor construido y probado con `DEBUG=0`, usuario UID 10001, base temporal desechable, secretos ausentes, manifiesto de estáticos y rutas/estáticos 200. No se han abierto puertos ni publicado el contenedor. Helper repetible: `backend/scripts/check_container.py`.
+- API limitada de CONTROL: estado activo y prueba `probe` con conexión a base, sin escritura de registros. Las pruebas de alta/duplicado/archivos se ejecutan con dobles o base temporal, no con clientes reales. No se han enviado correos, WhatsApp, facturas a proveedores ni datos de clientes.
+- **Pendiente de entorno:** no hay herramienta de navegador/escritorio disponible. No se han obtenido capturas reales, puntuación Lighthouse, mediciones LCP/CLS/INP ni pruebas visuales de dispositivos. Las comprobaciones de DOM anteriores no sustituyen esa revisión. Tampoco se han certificado RGPD/WCAG, entrega SMTP, restauración final de producción, conversación IA real o lecturas Deye.
+- Fuentes de seguridad: [OSV](https://osv.dev/vulnerability/GHSA-22hg-r758-rrw9), [Pillow en PyPI](https://pypi.org/project/Pillow/). No se han considerado los avisos alias como vulnerabilidades distintas ni realizado pruebas de explotación.
+
+**Próximo trabajo recomendado:** cerrar el ensayo visual de la fase 1 y escoger alojamiento persistente de pruebas para la fase 2; mantener en paralelo la obtención de acceso oficial de Deye y autorización de una planta para Mi Energía. Publicar en el dominio requerirá autorización expresa. Los cambios importantes seguirán probándose antes de su publicación.
+
+## Historial anterior
+
 Código de servidor y demostración privada estática guardados. «Implementado» indica código comprobado; la recepción de solicitudes, los documentos privados y la IA requieren activar el servidor con sus servicios. La web del dominio actual no se ha sustituido.
 
 | Requisito | Estado |

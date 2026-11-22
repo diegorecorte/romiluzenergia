@@ -3,23 +3,20 @@ import time
 import smtplib
 from django.conf import settings
 from django.core.mail import send_mail
-from django.db import transaction
 from django.db.models import F
 from .models import RateWindow
 
 def allowed_rate(request,category,maximum,seconds=3600):
-    # REMOTE_ADDR es la dirección real por defecto. No se confía en X-Forwarded-For arbitrario.
+    # REMOTE_ADDR belongs to the trusted server/proxy; never use arbitrary X-Forwarded-For.
+    if maximum<1 or seconds<=0:return False
     ip=request.META.get('REMOTE_ADDR','unknown')
     key=category+':'+hashlib.sha256((settings.SECRET_KEY+ip).encode()).hexdigest()
-    now=time.time()
-    with transaction.atomic():
-        row,created=RateWindow.objects.get_or_create(key=key,defaults={'started':now})
-        if created:return True
-        if now-row.started>seconds:
-            row.started=now;row.count=1;row.save();return True
-        if row.count>=maximum:return False
-        RateWindow.objects.filter(pk=key).update(count=F('count')+1)
-        return True
+    now=time.time();cutoff=now-seconds
+    _,created=RateWindow.objects.get_or_create(key=key,defaults={'started':now,'count':1})
+    if created:return True
+    # A conditional UPDATE admits only one reset and checks/increments the cap atomically.
+    if RateWindow.objects.filter(key=key,started__lte=cutoff).update(started=now,count=1):return True
+    return bool(RateWindow.objects.filter(key=key,started__gt=cutoff,count__lt=maximum).update(count=F('count')+1))
 
 def notify(lead):
     if not settings.EMAIL_HOST or not settings.DEFAULT_FROM_EMAIL:return False

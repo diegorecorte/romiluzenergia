@@ -167,7 +167,7 @@ class WebsiteTests(TestCase):
         self.assertEqual(Invoice.objects.count(),0)
     def test_brand_links_and_whatsapp(self):
         response=self.client.get('/')
-        self.assertContains(response,'logo-transparente.png')
+        self.assertContains(response,'logo-transparente.webp')
         self.assertContains(response,'class="whatsapp-float"')
         self.assertContains(response,'https://www.instagram.com/romiluzenergiarenovable/')
         self.assertContains(response,'https://www.facebook.com/profile.php?id=61553369920060')

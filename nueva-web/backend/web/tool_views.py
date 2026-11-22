@@ -46,8 +46,8 @@ def tool(request,key):
     chosen=next((x for x in TOOLS if x[0]==key),None)
     if not chosen:raise Http404
     path=Path(__file__).with_name('solar_resources.json');resources=json.loads(path.read_text()) if path.exists() else {}
-    config={'key':key,'solarPricing':solar_pricing(),'resources':resources,'chargers':charging_config(),'tariffs':current_tariffs(),'api':reverse('tool-api',args=[key]),'contact':reverse('contact'),'staticPreview':False}
-    return render(request,'web/tool_page.html',{'title':chosen[1],'tool_key':key,'tool_title':chosen[1],'tool_description':chosen[2],'tool_config':config,'ai_ready':settings.AI_INVOICE_ENABLED and settings.UPLOADS_ENABLED and settings.PRIVACY_READY,'invoice_form':InvoiceAIForm()})
+    config={'key':key,'solarPricing':solar_pricing(),'resources':resources,'chargers':charging_config(),'tariffs':[],'api':reverse('tool-api',args=[key]),'contact':reverse('contact'),'staticPreview':False}
+    return render(request,'web/tool_page.html',{'title':chosen[1]+(' · Calculadora de tarifas' if key=='factura' else ''),'tool_key':key,'tool_title':chosen[1],'tool_description':chosen[2],'tool_config':config,'ai_ready':settings.AI_INVOICE_ENABLED and settings.UPLOADS_ENABLED and settings.PRIVACY_READY,'invoice_form':InvoiceAIForm()})
 
 @require_GET
 def solar_resource(request):
@@ -65,10 +65,16 @@ def tool_api(request,key):
         if not isinstance(d,dict):raise ValueError('Datos no válidos.')
         for flag in ['civilWorks','solar','taxes','confirmed','manual','autoPrice']:
             if flag in d and not isinstance(d[flag],bool):raise ValueError('Revisa las opciones seleccionadas.')
+        private_reference=None
         if key=='ahorro':result=calc.apply_solar_pricing(d,solar_pricing())
         elif key=='cubierta':result=calc.roof(d)
         elif key=='backup':result=calc.backup(d)
-        elif key=='factura':result=calc.bill(d,current_tariffs()+([calc.manual_tariff(d)] if d.get('manual') else []))
+        elif key=='factura':
+            from .studies import remember,public_bill
+            verified=calc.bill(d,current_tariffs())
+            manual=calc.bill(d,[calc.manual_tariff(d)]) if d.get('manual') else None
+            result=public_bill(verified,manual)
+            if verified['results']:private_reference=remember(request,verified,d)
         elif key=='recarga':
             row=next((x for x in charging_config() if x['slug']==d.get('product')),None)
             if not row:raise ValueError('Selecciona un equipo disponible.')
@@ -81,7 +87,9 @@ def tool_api(request,key):
             result.update(product=row['name'],vehicle=str(d.get('vehicle',''))[:120],photovoltaic=bool(d.get('solar')),supply=d.get('supply'))
         service,need=('Electricidad y punto de recarga','Punto de recarga') if key=='recarga' else ('Ahorro en factura y tarifas','Revisar mi factura') if key=='factura' else ('Solar, baterías y eólica','Batería' if key=='backup' else 'Nueva instalación solar')
         summary='Estudio '+key+': '+json.dumps(result,ensure_ascii=False)[:1400]
-        token=signing.dumps({'service':service,'need':need,'summary':summary},salt='romiluz-study',compress=True)
+        payload={'service':service,'need':need,'summary':summary}
+        if private_reference:payload['private_study']=private_reference
+        token=signing.dumps(payload,salt='romiluz-study',compress=True)
         return JsonResponse({'result':result,'contactUrl':reverse('contact')+'?'+urlencode({'estudio':token})})
     except (ValueError,TypeError,KeyError,OverflowError) as e:return JsonResponse({'error':str(e)[:250] or 'Revisa los datos.'},status=400)
 

@@ -86,7 +86,7 @@ def contact(request,invoice=False):
         try:
             study=signing.loads(request.GET['estudio'],salt='romiluz-study',max_age=7*86400)
             if isinstance(study,dict) and study.get('service') in GROUPS and study.get('need') in GROUPS[study['service']]:
-                initial.update(servicio=study['service'],necesidad=study['need'],comentario=str(study['summary'])[:1800])
+                initial.update(servicio=study['service'],necesidad=study['need'],comentario=str(study['summary'])[:1800],estudio=request.GET['estudio'])
         except (signing.BadSignature,TypeError,KeyError):pass
     form=ContactForm(request.POST if request.method=='POST' else None,request.FILES if request.method=='POST' else None,initial=initial)
     status=200
@@ -99,7 +99,8 @@ def contact(request,invoice=False):
         elif form.is_valid():
             d=form.cleaned_data
             with transaction.atomic():
-                lead=Lead.objects.create(name=d['nombre'],phone=d['telefono'],service=d['servicio'],need=d.get('necesidad',''),zone=d['zona'],town=d.get('municipio',''),comment=d.get('comentario',''),privacy_version=str(policy.pk)+':'+hashlib.sha256(policy.body.encode()).hexdigest()[:16])
+                from .studies import internal_notes
+                lead=Lead.objects.create(notes=internal_notes(request,d.get('estudio','')),name=d['nombre'],phone=d['telefono'],service=d['servicio'],need=d.get('necesidad',''),zone=d['zona'],town=d.get('municipio',''),comment=d.get('comentario',''),privacy_version=str(policy.pk)+':'+hashlib.sha256(policy.body.encode()).hexdigest()[:16])
                 upload=d.get('factura')
                 if upload:
                     # UUID evita rutas y nombres particulares en el almacenamiento.

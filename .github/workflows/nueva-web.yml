@@ -2,9 +2,9 @@ name: Comprobar nueva web
 on:
   push:
     branches: [nueva-web-romiluz]
-    paths: ['nueva-web/**', '.github/workflows/nueva-web.yml']
+    paths: ['nueva-web/**', '.github/workflows/nueva-web.yml', '.dockerignore']
   pull_request:
-    paths: ['nueva-web/**', '.github/workflows/nueva-web.yml']
+    paths: ['nueva-web/**', '.github/workflows/nueva-web.yml', '.dockerignore']
 permissions:
   contents: read
 jobs:
@@ -24,8 +24,14 @@ jobs:
       - run: python nueva-web/backend/manage.py check
       - run: python nueva-web/backend/manage.py makemigrations --check --dry-run
       - run: python nueva-web/backend/manage.py test web
-      - run: node --check nueva-web/backend/web/static/web/main.js
-      - run: node --check nueva-web/backend/web/static/web/energy-3d.mjs
-      - run: node --test nueva-web/backend/tests/energy-state.test.mjs
-      - run: node --check nueva-web/backend/web/static/web/energy-realistic.mjs
-      - run: node --test nueva-web/backend/tests/energy-model.test.mjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Comprobar sintaxis de todo el JavaScript propio
+        run: |
+          find nueva-web/backend/web/static/web -type f \( -name '*.js' -o -name '*.mjs' \) ! -path '*/vendor/*' -print0 | xargs -0 -n 1 node --check
+      - run: node --test nueva-web/backend/tests/*.test.mjs
+      - name: Construir contenedor sin datos privados
+        run: docker build --tag romiluz-web-check:ci --file nueva-web/backend/Dockerfile .
+      - name: Probar contenedor con base temporal y DEBUG desactivado
+        run: docker run --rm --entrypoint python romiluz-web-check:ci scripts/check_container.py

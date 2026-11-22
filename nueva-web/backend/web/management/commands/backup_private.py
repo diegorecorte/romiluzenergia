@@ -10,7 +10,8 @@ class Command(BaseCommand):
     def add_arguments(self,parser):parser.add_argument('destination')
     def handle(self,*args,**options):
         dest=Path(options['destination']).resolve()
-        if settings.SITE_DIR.resolve() in dest.parents or dest==settings.SITE_DIR.resolve():raise CommandError('El destino debe estar fuera del código y de cualquier directorio público.')
+        repository=settings.SITE_DIR.resolve().parent
+        if repository in dest.parents or dest==repository:raise CommandError('El destino debe estar fuera del código y de cualquier directorio público.')
         dest.mkdir(parents=True,exist_ok=True,mode=0o700)
         output=dest/('romiluz-'+datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')+'.tar.gz')
         with tempfile.TemporaryDirectory() as tmp:

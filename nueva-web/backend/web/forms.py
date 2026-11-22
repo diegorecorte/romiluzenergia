@@ -16,6 +16,7 @@ GROUPS = {
 }
 ZONES = ['Conil/La Janda','Bahía de Cádiz/Jerez','Campo de Gibraltar','Málaga/Costa del Sol','Sevilla','Otra zona']
 class ContactForm(forms.Form):
+    estudio = forms.CharField(required=False,max_length=6000,widget=forms.HiddenInput)
     nombre = forms.CharField(label='Nombre',max_length=100,widget=forms.TextInput(attrs={'autocomplete':'name'}))
     telefono = forms.CharField(label='Teléfono',max_length=25,widget=forms.TextInput(attrs={'type':'tel','autocomplete':'tel'}))
     servicio = forms.ChoiceField(label='Servicio',choices=[('','Selecciona un servicio')]+[(s,'Electricidad, domótica y recarga' if s=='Electricidad y punto de recarga' else s) for s in GROUPS])

@@ -1,9 +1,14 @@
 .git
+.github
 **/private-data
 **/__pycache__
+**/*.py[cod]
 **/static-collected
 **/.env
 **/.env.*
 !**/.env.example
 **/*.sqlite3*
 **/backups
+**/.venv
+**/venv
+**/node_modules
