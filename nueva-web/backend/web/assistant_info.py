@@ -11,6 +11,12 @@ TOPICS={
 }
 CONTEXTS={'autoconsumo-solar':'solar','aisladas-baterias':'battery','puntos-de-recarga':'ev','instalaciones-electricas':'electrical','tarifas-comercializadoras':'bill','compara-tu-factura':'bill','herramientas/factura':'bill','herramientas/backup':'battery','herramientas/recarga':'ev'}
 
+CONTEXTS.update({
+    'diagnostico': 'electrical',
+    'herramientas/ahorro': 'solar',
+    'herramientas/cubierta': 'solar',
+})
+
 def context_topic(path):return CONTEXTS.get(str(path).split('?')[0].strip('/'),'solar')
 
 def knowledge(topic):

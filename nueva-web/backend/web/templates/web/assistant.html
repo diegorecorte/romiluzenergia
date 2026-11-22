@@ -11,6 +11,14 @@
       <p class="assistant-notice" id="assistant-availability" role="status">Comprobando disponibilidad…</p>
       <p class="assistant-context" id="assistant-context"></p>
       <div id="assistant-topics" class="assistant-topics" aria-label="Elige un servicio">{% for item in assistant_config.topics %}<button type="button" data-assistant-topic="{{ item.id }}">{{ item.label }}</button>{% endfor %}<button type="button" data-assistant-human>👨‍🔧 Hablar directamente con un técnico</button></div>
+      <nav class="assistant-service-link" aria-label="Herramienta para tu consulta">
+        <a data-topic-tool="solar" href="/herramientas/ahorro">Calcular mi ahorro con placas solares</a>
+        <a hidden data-topic-tool="battery" href="/herramientas/backup">Simular mi autonomía durante un corte</a>
+        <a hidden data-topic-tool="ev" href="/herramientas/recarga">Configurar mi punto de recarga</a>
+        <a hidden data-topic-tool="electrical" href="/diagnostico">Solicitar un diagnóstico de avería</a>
+        <a hidden data-topic-tool="bill" href="/herramientas/factura">Comparar los costes de mi factura</a>
+        <a hidden data-topic-tool="offgrid" href="/aisladas-baterias">Explorar instalaciones solares aisladas</a>
+      </nav>
       <p class="assistant-service-link"><a id="assistant-service-link" href="/autoconsumo-solar">Consultar información del servicio</a></p>
       <div class="assistant-messages" id="assistant-messages" role="log" aria-label="Conversación" aria-live="polite" aria-relevant="additions text"></div>
       <div class="assistant-secondary-actions"><button type="button" data-assistant-quote>Preparar solicitud</button><button type="button" data-assistant-human>Hablar con un técnico</button><button type="button" id="assistant-reset">Nueva consulta</button></div>
@@ -29,4 +37,4 @@
     <form class="assistant-composer" id="assistant-chat-form">{% csrf_token %}<label class="assistant-check"><input type="checkbox" id="assistant-ai-consent">Acepto enviar esta conversación a OpenAI según la <a href="{% url 'politica-privacidad' %}" target="_blank" rel="noopener">política de privacidad</a>.</label><p>No escribas DNI, CUPS, cuentas bancarias ni datos personales. La IA puede equivocarse.</p><label for="assistant-input" class="sr-only">Escribe tu pregunta</label><div><textarea id="assistant-input" rows="2" maxlength="1500" placeholder="Escribe tu pregunta…"></textarea><button type="submit" id="assistant-send" disabled>Enviar</button></div><p id="assistant-chat-status" role="status"></p></form>
   </section>
 </div>
-{{ assistant_config|json_script:'assistant-config-json' }}<script type="module" src="{% static 'web/assistant.mjs' %}?v=1"></script>
+{{ assistant_config|json_script:'assistant-config-json' }}<script type="module" src="{% static 'web/assistant.mjs' %}?v=2"></script>

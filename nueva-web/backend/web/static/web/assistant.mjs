@@ -9,7 +9,25 @@ if(root){
  function storedDismissed(){try{return sessionStorage.getItem(greetingKey)==='1';}catch{return document.cookie.split(';').some(x=>x.trim()==='romiluz_ai_greeting=closed');}}
  function dismissGreeting(){greetingClosed=true;greeting.hidden=true;clearTimeout(greetingTimer);try{sessionStorage.setItem(greetingKey,'1');}catch{document.cookie='romiluz_ai_greeting=closed; Path=/; SameSite=Lax';}}
  function updateSend(){send.disabled=!state.ready||!consent.checked||state.busy;input.disabled=!state.ready;}
- function setTopic(topic){if(!topics.has(topic))return;state.topic=topic;find('assistant-context').textContent=hints[topic];lead.elements.topic.value=topic;find('assistant-service-link').href=topics.get(topic).url+(ui.preview?'/':'');root.querySelectorAll('[data-assistant-topic]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.assistantTopic===topic)));}
+ function setTopic(topic) {
+   if (!topics.has(topic)) return;
+   state.topic = topic;
+   find('assistant-context').textContent = hints[topic];
+   lead.elements.topic.value = topic;
+   const serviceLink = find('assistant-service-link');
+   serviceLink.href = topics.get(topic).url + (ui.preview ? '/' : '');
+   const currentPage = location.pathname.replace(/\/$/, '');
+   let toolPage;
+   for (const link of root.querySelectorAll('[data-topic-tool]')) {
+     const path = link.getAttribute('href').replace(/\/$/, '');
+     link.hidden = link.dataset.topicTool !== topic || path === currentPage;
+     if (!link.hidden) toolPage = path;
+   }
+   serviceLink.hidden = [currentPage, toolPage].includes(topics.get(topic).url);
+   for (const button of root.querySelectorAll('[data-assistant-topic]')) {
+     button.setAttribute('aria-pressed', String(button.dataset.assistantTopic === topic));
+   }
+ }
  const csrf=()=>{const token=root.querySelector('[name="csrfmiddlewaretoken"]');if(token)return token.value;return decodeURIComponent(document.cookie.split(';').map(x=>x.trim()).find(x=>x.startsWith('csrftoken='))?.split('=').slice(1).join('=')||'');};
  async function post(url,data,multipart=false){const response=await fetch(url,{method:'POST',headers:multipart?{'X-CSRFToken':csrf()}:{'Content-Type':'application/json','X-CSRFToken':csrf()},body:multipart?data:JSON.stringify(data),credentials:'same-origin'});const result=await response.json().catch(()=>({error:'No se ha podido completar la solicitud. Inténtalo de nuevo.'}));if(!response.ok){const e=new Error(result.error||'No se ha podido completar la solicitud.');e.fields=result.fields;throw e;}return result;}
  function available(config){state.ready=!!config.aiReady;state.intake=!!config.intakeReady;state.uploads=!!config.uploads;state.control=!!config.controlReady;state.submitted=!!config.requestSubmitted;if(Array.isArray(config.history)&&!log.children.length)for(const message of config.history)if(['user','assistant'].includes(message.role)&&typeof message.content==='string')bubble(message.role,message.content);state.summary=typeof config.summary==='string'?config.summary:state.summary;find('assistant-availability').textContent=state.ready?'Puedes preguntar con lenguaje natural. Es una orientación inicial; ROMILUZ revisará los detalles técnicos.':ui.preview?'Prueba del diseño: la conversación con IA y el envío de solicitudes todavía no están activados. Puedes explorar los pasos y preparar un mensaje para WhatsApp.':'La conversación con IA todavía no está activada. Puedes consultar los servicios, preparar una solicitud o hablar con un técnico.';lead.querySelectorAll('[type="file"]').forEach(f=>f.disabled=!state.uploads);find('assistant-upload-note').textContent=state.uploads?'PDF, JPG o PNG; hasta 8 MB por archivo. Se revisarán de forma privada.':'La carga de documentos todavía no está disponible. Puedes solicitar el estudio sin adjuntos.';lead.elements.control.disabled=!state.control;find('assistant-control-note').textContent=state.control?'La solicitud se registrará como nuevo cliente potencial, pendiente de contactar.':'El envío a ROMILUZ CONTROL todavía no está disponible. La solicitud quedará en la bandeja privada de la web cuando la recepción esté activada.';find('assistant-lead-submit').disabled=!state.intake;updateSend();}

@@ -1,5 +1,9 @@
 # Estado de requisitos ROMILUZ
 
+## 23/11/2026 · Ayuda lateral
+
+El asistente público enlaza la herramienta o servicio del tema elegido. Desde el icono se puede calcular el ahorro solar, simular autonomía, configurar la recarga, comparar la factura, preparar un diagnóstico o consultar instalaciones aisladas. La selección funciona también en la demostración estática y evita enlaces a la página actual. La conversación libre requiere el servidor con OpenAI y privacidad habilitados.
+
 ## Seguimiento vigente — auditoría del 22/11/2026
 
 **Proyecto auditado:** web pública de ROMILUZ, repositorio `diegorecorte/romiluzenergia`, rama `nueva-web-romiluz`, base `70f2e25`. ROMILUZ CONTROL es una aplicación independiente: se ha consultado el estado de su recepción, sin modificar su código, base de datos ni registros. Esta entrega contiene auditoría, plan y correcciones seguras de la fase 1; no completa las seis fases ni activa la IA/monitorización.
