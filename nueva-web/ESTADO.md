@@ -1,5 +1,13 @@
 # Estado de requisitos ROMILUZ
 
+## 24/11/2026 · Idiomas de la web pública
+
+**Pendiente para el cierre de contenidos, antes del lanzamiento.** Conservar el español como idioma inicial y traducir la web pública completa al inglés y al alemán cuando estén terminados los textos.
+
+- Incluir navegación, servicios, proyectos, artículos, formularios y sus mensajes, calculadoras, simuladores, ayuda del asistente, avisos legales y metadatos de búsqueda.
+- Colocar en la esquina superior derecha de la cabecera un selector con bandera y nombre del idioma en su propia lengua (🇪🇸 Español, 🇬🇧 English, 🇩🇪 Deutsch). Debe poder usarse en móvil y con teclado.
+- Al cambiar de idioma, abrir la versión equivalente de la página actual y conservar la elección al navegar. Antes de publicar, revisar las tres versiones y probar un recorrido completo desde un servicio hasta una solicitud en cada idioma.
+
 ## 23/11/2026 · Ayuda lateral
 
 El asistente público enlaza la herramienta o servicio del tema elegido. Desde el icono se puede calcular el ahorro solar, simular autonomía, configurar la recarga, comparar la factura, preparar un diagnóstico o consultar instalaciones aisladas. La selección funciona también en la demostración estática y evita enlaces a la página actual. La conversación libre requiere el servidor con OpenAI y privacidad habilitados.
