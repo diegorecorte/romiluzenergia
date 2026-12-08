@@ -1,0 +1,22 @@
+.rates > p { max-width: 70ch; }
+.rates h2 { margin-top: 2rem; }
+.rates .supplier-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.75rem), 1fr));
+  gap: .75rem;
+  padding: 0;
+  list-style: none;
+}
+.supplier-grid li {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: .65rem;
+  padding: 1rem .5rem;
+  background: white;
+  border: 1px solid #d5e0e5;
+  border-radius: .75rem;
+  color: #193b51;
+  text-align: center;
+}
+.supplier-grid img { width: 100%; max-width: 8.75rem; height: 3.5rem; object-fit: scale-down; }

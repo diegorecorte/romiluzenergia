@@ -125,6 +125,30 @@ def private_invoice(request,pk):
     return response
 
 def savings(request,part='index'):
+    if part == 'rates':
+        return render(request, 'web/rates.html', {
+            'title': 'Tarifas y comercializadoras',
+            'suppliers': [
+                ('Naturgy', 'web/comercializadoras/naturgy.webp'),
+                ('Iberdrola', 'web/comercializadoras/iberdrola.webp'),
+                ('Repsol', 'web/comercializadoras/repsol.webp'),
+                ('Galp', 'web/comercializadoras/galp.webp'),
+                ('CYE Energía', 'web/comercializadoras/cye.webp'),
+                ('TotalEnergies', 'web/comercializadoras/totalenergies.webp'),
+                ('Imagina Energía', 'web/comercializadoras/imagina.webp'),
+                ('Endesa', 'web/comercializadoras/endesa.webp'),
+                ('niba', 'web/comercializadoras/niba.webp'),
+                ('EDP', 'web/comercializadoras/edp.webp'),
+                ('nordy', 'web/comercializadoras/nordy.webp'),
+                ('Eleia Energía', 'web/comercializadoras/eleia.webp'),
+                ('Plenitude', 'web/comercializadoras/plenitude.webp'),
+                ('Axpo', 'web/comercializadoras/axpo.webp'),
+                ('Nexus Energía', 'web/comercializadoras/nexus.webp'),
+                ('MET Energía', 'web/comercializadoras/met.webp'),
+                ('Enérgya-VM', 'web/comercializadoras/energya-vm.webp'),
+                ('Acciona Energía', 'web/comercializadoras/acciona.webp'),
+            ],
+        })
     import json
     terms=FinanceTerms.objects.filter(verified=True).order_by('-updated').first()
     config=json.loads((Path(__file__).parent/'finance_reference.json').read_text())
