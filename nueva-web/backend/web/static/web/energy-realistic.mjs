@@ -8,7 +8,7 @@ if(root){
  const form=root.querySelector('#energy-data');
  const surplus={...defaults,pvKW:6,batteryKWh:5,dailyKWh:8,carNeedKWh:0};
  let mode='day',config={...defaults},loaded=false,custom=false,selectedEquipment=null;
- const f=new Intl.NumberFormat('es-ES',{maximumFractionDigits:2});
+ const f=new Intl.NumberFormat(document.documentElement.lang,{maximumFractionDigits:2});
  const power=n=>f.format(n)+' kW';
  const options=()=>({outage:mode==='outage',backup:backup.checked,zeroExport:mode==='zero'});
  function syncFields(){for(const [key,value] of Object.entries(config))form.elements[key].value=value;}

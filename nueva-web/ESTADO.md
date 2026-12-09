@@ -1,5 +1,9 @@
 # Estado de requisitos ROMILUZ
 
+## 09/12/2026 · Web en cinco idiomas
+
+El selector de la cabecera permite recorrer las páginas en español, inglés, alemán, francés y portugués y cambiar a la misma sección en otro idioma. Los cuatro catálogos de traducción se guardan en el repositorio. La revisión de textos legales, técnicos y comerciales en contexto queda pendiente antes del lanzamiento público. Esta entrega sustituye la planificación de idiomas del 24/11.
+
 ## 09/12/2026 · Navegación y comparación de facturas
 
 El menú principal reúne Inicio, Servicios, Ahorro y tarifas, Proyectos y Contacto. El acceso privado ocupa su propio botón. Las direcciones de facturas y comercializadoras comparten formulario y listado de 18 marcas. Las páginas de servicios enlazan sus herramientas, equipos y lecturas relacionadas. Se han comprobado las dos direcciones y la cabecera en las 78 páginas exportadas.

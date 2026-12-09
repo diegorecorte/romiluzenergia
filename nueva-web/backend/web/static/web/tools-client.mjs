@@ -2,7 +2,7 @@ import * as model from './tools-model.mjs';
 const root=document.querySelector('#romiluz-tool');
 if(root){
  const config=JSON.parse(document.querySelector('#tool-config').textContent),form=root.querySelector('#tool-form'),out=root.querySelector('#tool-result'),status=root.querySelector('#tool-status'),actions=root.querySelector('#tool-actions');
- const f=new Intl.NumberFormat('es-ES',{maximumFractionDigits:2}),euro=v=>f.format(v)+' €',el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
+ const f=new Intl.NumberFormat(document.documentElement.lang,{maximumFractionDigits:2}),euro=v=>f.format(v)+' €',el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
  const note=text=>out.append(el('p',text,'note')),metric=(name,value)=>{const box=el('div',undefined,'tool-metric');box.append(el('span',name),el('strong',value));out.append(box);};
  let resource=config.resources?.conil||null,lastResult=null;
  const path=p=>config.staticPreview&&!p.endsWith('/')?p+'/':p;

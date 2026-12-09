@@ -288,3 +288,9 @@ Pillow se ha actualizado a 13.0.0, comprobado con la batería completa. Logo y v
 Las tarifas de mercado ya no se incluyen en el JSON de las herramientas. La comparación se hace en el servidor; el visitante ve el resultado orientativo sin compañía. La instantánea comercial está en su sesión del servidor (máximo ocho, caducidad de una hora) y solo se agrega a notas internas de su solicitud válida. El token de la consulta contiene únicamente un identificador opaco y el resumen público. Una oferta manual introducida por el visitante sigue pudiendo calcularse localmente en la prueba estática. Las copias se rechazan en todo el checkout, no solo en `nueva-web/`. El límite por IP se actualiza atómicamente y GitHub comprueba todos los tests JavaScript y el contenedor.
 
 La persistencia, limpieza de sesiones/conversaciones, retención de archivos y restauración real deben concretarse antes del lanzamiento. El extractor de facturas necesita también un límite global/control de complejidad antes de activarse; el contador global del asistente no constituye una cuota monetaria para todos los usos de IA.
+
+### Versiones en otros idiomas
+
+El selector ofrece español, inglés, alemán, francés y portugués. Las rutas públicas traducidas usan los prefijos `/en/`, `/de/`, `/fr/` y `/pt/`. Cada versión comparte los datos y cálculos de la página española. Las traducciones se sirven desde el propio sitio.
+
+Al modificar un texto público o publicar una ficha, añadir su texto español como clave en los cuatro diccionarios de `web/static/web/languages/` y revisar la traducción en contexto. Mantener marcas, referencias de producto, cifras técnicas y condiciones comerciales. Los nombres de campos, identificadores y valores de formulario siguen siendo los originales. Las traducciones iniciales asistidas por traducción automática requieren revisión editorial, en especial las condiciones legales y financieras, antes del lanzamiento en el dominio.

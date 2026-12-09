@@ -7,10 +7,13 @@ if (form) {
   const result = document.querySelector('#finance-result');
   const status = document.querySelector('#finance-status');
   const monthlyDisclosure = document.querySelector('#finance-monthly-disclosure');
-  const euros = new Intl.NumberFormat('es-ES', {style:'currency',currency:'EUR'});
-  const number = new Intl.NumberFormat('es-ES', {maximumFractionDigits:2});
+  const euros = new Intl.NumberFormat(document.documentElement.lang, {style:'currency',currency:'EUR'});
+  const number = new Intl.NumberFormat(document.documentElement.lang, {maximumFractionDigits:2});
   let selectedQuote = null;
-  const duration = n => `${n} meses (${Math.floor(n/12)} ${Math.floor(n/12)===1?'año':'años'}${n%12?' y '+n%12+' meses':''})`;
+  const unit = type => new Intl.NumberFormat(document.documentElement.lang, {style:'unit', unit:type, unitDisplay:'long'});
+  const monthFormat = unit('month'), yearFormat = unit('year');
+  const duration = n => monthFormat.format(n) + ' (' + yearFormat.format(Math.floor(n / 12))
+      + (n % 12 ? ', ' + monthFormat.format(n % 12) : '') + ')';
   function cells(values) {
     const row = document.createElement('tr');
     for (const value of values) {const cell=document.createElement('td');cell.textContent=value;row.append(cell);}

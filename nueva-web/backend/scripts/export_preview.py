@@ -14,9 +14,11 @@ with tempfile.TemporaryDirectory(prefix='romiluz-preview-') as temp:
  import django
  django.setup()
  from django.core.management import call_command
+ from web.localization import LANGUAGES, localize
  from django.test import Client
  from django.conf import settings
  from lxml import html
+ settings.MIDDLEWARE = [m for m in settings.MIDDLEWARE if m != 'web.localization.PublicLanguageMiddleware']
  call_command('migrate',verbosity=0)
  call_command('seed_content',verbosity=0)
  settings.CANONICAL_ORIGIN='https://romiluz-prueba-privada.dewyhake130.chatgpt.site'
@@ -57,7 +59,12 @@ with tempfile.TemporaryDirectory(prefix='romiluz-preview-') as temp:
   link=html.Element('link',rel='stylesheet',href='/preview.css');d.xpath('//head')[0].append(link)
   script=html.Element('script',src='/preview.js',defer='defer');d.xpath('//head')[0].append(script)
   dest=OUT/(route.strip('/')+'/index.html' if route!='/' else 'index.html');dest.parent.mkdir(parents=True,exist_ok=True)
-  dest.write_text('<!doctype html>\n'+html.tostring(d,encoding='unicode'))
+  markup=html.tostring(d,encoding='unicode')
+  page_path=route.rstrip('/')+'/'
+  for language in LANGUAGES:
+   target=dest if language=='es' else OUT/language/dest.relative_to(OUT)
+   target.parent.mkdir(parents=True,exist_ok=True)
+   target.write_text(localize(markup,page_path,language))
  for filename in ['styles.css']:
   response=client.get('/'+filename);assert response.status_code==200;(OUT/filename).write_bytes(response.content)
  shutil.copytree(REPO/'nueva-web/assets',OUT/'static/assets',dirs_exist_ok=True)

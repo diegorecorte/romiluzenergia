@@ -17,7 +17,12 @@ CONTEXTS.update({
     'herramientas/cubierta': 'solar',
 })
 
-def context_topic(path):return CONTEXTS.get(str(path).split('?')[0].strip('/'),'solar')
+def context_topic(path):
+    route = str(path).split('?')[0].strip('/').split('/')
+    if route[0] in ('en', 'de', 'fr', 'pt'):
+        route = route[1:]
+    return CONTEXTS.get('/'.join(route), 'solar')
+
 
 def knowledge(topic):
     services=[{'title':s.title,'summary':s.summary[:700],'body':s.body[:2500],'url':'/'+s.slug} for s in Service.objects.all()[:8]]

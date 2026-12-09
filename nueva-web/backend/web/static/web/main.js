@@ -86,7 +86,7 @@ if (leadForm) {
       let error = '';
       if (file.size > 8 * 1024 * 1024) error = 'El archivo no puede superar 8 MB.';
       else if (!/\.(pdf|jpe?g|png)$/i.test(file.name)) error = 'Selecciona una factura PDF o una imagen JPG/PNG.';
-      attachment.setCustomValidity(error);
+      attachment.setCustomValidity((window.romiluzText || String)(error));
       status.textContent = error || 'Archivo seleccionado: ' + file.name + '. Aún no se ha enviado.';
       if (error) attachment.reportValidity();
     });
@@ -94,7 +94,7 @@ if (leadForm) {
   const phone = leadForm.elements.telefono;
   function validate() {
     const digits = phone.value.replace(/[\s().+-]/g, '');
-    phone.setCustomValidity(/^\d{9,15}$/.test(digits) ? '' : 'Introduce un teléfono válido de entre 9 y 15 cifras.');
+    phone.setCustomValidity(/^\d{9,15}$/.test(digits) ? '' : (window.romiluzText || String)('Introduce un teléfono válido de entre 9 y 15 cifras.'));
   }
   phone.addEventListener('input', () => phone.setCustomValidity(''));
   leadForm.addEventListener('submit', event => { validate();if (!leadForm.reportValidity()) event.preventDefault(); });
@@ -107,7 +107,8 @@ if (leadForm) {
     privacy.required = required;
     if (!valid) return;
     const d = new FormData(leadForm);
-    const message = `Hola, soy ${d.get('nombre')}.\nTeléfono: ${d.get('telefono')}\nServicio: ${d.get('servicio')}\n¿Qué necesito?: ${d.get('necesidad') || 'Contactar con ROMILUZ'}\nZona: ${d.get('zona')}${d.get('municipio') ? ' · '+d.get('municipio') : ''}\n${d.get('comentario') || ''}`;
+    const t = window.romiluzText || String;
+    const message = `${t('Hola, soy')} ${d.get('nombre')}.\n${t('Teléfono:')} ${d.get('telefono')}\n${t('Servicio:')} ${t(d.get('servicio'))}\n${t('¿Qué necesito?:')} ${t(d.get('necesidad') || 'Contactar con ROMILUZ')}\n${t('Zona:')} ${t(d.get('zona'))}${d.get('municipio') ? ' · '+d.get('municipio') : ''}\n${d.get('comentario') || ''}`;
     const file = leadForm.elements.factura;
     document.querySelector('#form-status').textContent = file && file.files.length ? 'El archivo no se adjunta a WhatsApp. Usa Enviar solicitud para la carga privada.' : 'Pulsa Enviar en WhatsApp para remitir tu consulta.';
     window.open('https://wa.me/34617919944?text='+encodeURIComponent(message), '_blank', 'noopener,noreferrer');
