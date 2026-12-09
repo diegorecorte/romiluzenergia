@@ -38,7 +38,7 @@ urlpatterns=[
  path('blog',views.blog,name='blog'),path('blog/<slug:slug>',views.blog,name='article'),
  path('preguntas-frecuentes',views.faq,name='faq'),
  path('ahorro-financiacion',views.savings,name='savings'),
- path('tarifas-comercializadoras',views.savings,{'part':'rates'},name='rates'),
+ path('tarifas-comercializadoras',views.contact,{'invoice':True},name='rates'),
  path('financiacion',views.savings,{'part':'finance'},name='finance'),
  path('api/financiacion',views.finance_calculate,name='finance-calculate'),
  path('styles.css',views.asset,{'name':'styles.css'}),path('app.js',views.asset,{'name':'app.js'}),

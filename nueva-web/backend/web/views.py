@@ -15,6 +15,27 @@ from .forms import ContactForm,GROUPS
 from .models import Service,Project,ProjectPhoto,Article,Lead,Invoice,LegalText,FinanceTerms,FAQ,HomeSection,HeroSlide,Review,Brand,CatalogProduct
 from .services import allowed_rate,notify,payment
 
+SUPPLIERS = (
+    ('Naturgy', 'web/comercializadoras/naturgy.webp'),
+    ('Iberdrola', 'web/comercializadoras/iberdrola.webp'),
+    ('Repsol', 'web/comercializadoras/repsol.webp'),
+    ('Galp', 'web/comercializadoras/galp.webp'),
+    ('CYE Energía', 'web/comercializadoras/cye.webp'),
+    ('TotalEnergies', 'web/comercializadoras/totalenergies.webp'),
+    ('Imagina Energía', 'web/comercializadoras/imagina.webp'),
+    ('Endesa', 'web/comercializadoras/endesa.webp'),
+    ('niba', 'web/comercializadoras/niba.webp'),
+    ('EDP', 'web/comercializadoras/edp.webp'),
+    ('nordy', 'web/comercializadoras/nordy.webp'),
+    ('Eleia Energía', 'web/comercializadoras/eleia.webp'),
+    ('Plenitude', 'web/comercializadoras/plenitude.webp'),
+    ('Axpo', 'web/comercializadoras/axpo.webp'),
+    ('Nexus Energía', 'web/comercializadoras/nexus.webp'),
+    ('MET Energía', 'web/comercializadoras/met.webp'),
+    ('Enérgya-VM', 'web/comercializadoras/energya-vm.webp'),
+    ('Acciona Energía', 'web/comercializadoras/acciona.webp'),
+)
+
 def homepage(request):
     from .models import is_google_review_link,SocialProfile
     google_profile=SocialProfile.objects.filter(network='google',visible=True).first()
@@ -30,6 +51,20 @@ def homepage(request):
 
 def service(request,slug):
     context={'service':get_object_or_404(Service,slug=slug)}
+    categories = {
+        'autoconsumo-solar': ['Autoconsumo', 'Baterías'],
+        'aisladas-baterias': ['Baterías', 'Autoconsumo'],
+        'puntos-de-recarga': ['Recarga'],
+        'instalaciones-electricas': ['Electricidad'],
+        'camper-autocaravanas': ['Camper'],
+    }
+    context['related_guides'] = Article.objects.filter(
+        published=True, category__in=categories.get(slug, [])
+    ).filter(Q(publish_at__isnull=True) | Q(publish_at__lte=timezone.now()))[:3]
+    if slug in ('autoconsumo-solar', 'aisladas-baterias'):
+        context['battery_brands'] = Brand.objects.filter(
+            visible=True, products__kind='battery', products__visible=True
+        ).distinct()
     if slug=='instalaciones-electricas':
         import json
         from urllib.parse import urlencode
@@ -111,7 +146,7 @@ def contact(request,invoice=False):
             messages.success(request,'Tu solicitud se ha registrado correctamente. ROMILUZ la revisará y contactará contigo.')
             return redirect('contact-success')
         else:status=400
-    return render(request,'web/contact.html',{'title':'Compara tu factura' if invoice else 'Contacto','form':form,'is_invoice':invoice,'groups':GROUPS,'intake_ready':ready,'blocked_error':blocked_error},status=status)
+    return render(request,'web/contact.html',{'title':'Compara tu factura' if invoice else 'Contacto','form':form,'is_invoice':invoice,'suppliers':SUPPLIERS if invoice else (),'canonical':settings.CANONICAL_ORIGIN+(reverse('compare') if invoice else request.path),'groups':GROUPS,'intake_ready':ready,'blocked_error':blocked_error},status=status)
 
 def success(request):return render(request,'web/success.html',{'title':'Solicitud registrada'})
 
@@ -125,30 +160,6 @@ def private_invoice(request,pk):
     return response
 
 def savings(request,part='index'):
-    if part == 'rates':
-        return render(request, 'web/rates.html', {
-            'title': 'Tarifas y comercializadoras',
-            'suppliers': [
-                ('Naturgy', 'web/comercializadoras/naturgy.webp'),
-                ('Iberdrola', 'web/comercializadoras/iberdrola.webp'),
-                ('Repsol', 'web/comercializadoras/repsol.webp'),
-                ('Galp', 'web/comercializadoras/galp.webp'),
-                ('CYE Energía', 'web/comercializadoras/cye.webp'),
-                ('TotalEnergies', 'web/comercializadoras/totalenergies.webp'),
-                ('Imagina Energía', 'web/comercializadoras/imagina.webp'),
-                ('Endesa', 'web/comercializadoras/endesa.webp'),
-                ('niba', 'web/comercializadoras/niba.webp'),
-                ('EDP', 'web/comercializadoras/edp.webp'),
-                ('nordy', 'web/comercializadoras/nordy.webp'),
-                ('Eleia Energía', 'web/comercializadoras/eleia.webp'),
-                ('Plenitude', 'web/comercializadoras/plenitude.webp'),
-                ('Axpo', 'web/comercializadoras/axpo.webp'),
-                ('Nexus Energía', 'web/comercializadoras/nexus.webp'),
-                ('MET Energía', 'web/comercializadoras/met.webp'),
-                ('Enérgya-VM', 'web/comercializadoras/energya-vm.webp'),
-                ('Acciona Energía', 'web/comercializadoras/acciona.webp'),
-            ],
-        })
     import json
     terms=FinanceTerms.objects.filter(verified=True).order_by('-updated').first()
     config=json.loads((Path(__file__).parent/'finance_reference.json').read_text())

@@ -1,0 +1,12 @@
+{% load static %}
+<section id="comercializadoras" class="wrap section rates">
+  <h2>Comercializadoras con las que trabajamos</h2>
+  <p>En ROMILUZ trabajamos con 18 comercializadoras de luz. Revisamos tu factura, la potencia que tienes contratada y las horas en las que consumes más para comprobar si alguna de sus tarifas vigentes puede mejorar tus condiciones.</p>
+  <a class="button" href="#lead-form">Solicitar análisis de factura</a>
+  <ul class="supplier-grid" role="list">
+    {% for name, logo in suppliers %}
+    <li><img src="{% static logo %}" alt="" width="140" height="56" loading="lazy"><span>{{ name }}</span></li>
+    {% endfor %}
+  </ul>
+  <p>Si encontramos una opción que encaje contigo, te explicamos el ahorro estimado y las condiciones. Tú decides si quieres cambiar de tarifa.</p>
+</section>

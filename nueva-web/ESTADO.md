@@ -1,5 +1,9 @@
 # Estado de requisitos ROMILUZ
 
+## 09/12/2026 · Navegación y comparación de facturas
+
+El menú principal reúne Inicio, Servicios, Ahorro y tarifas, Proyectos y Contacto. El acceso privado ocupa su propio botón. Las direcciones de facturas y comercializadoras comparten formulario y listado de 18 marcas. Las páginas de servicios enlazan sus herramientas, equipos y lecturas relacionadas. Se han comprobado las dos direcciones y la cabecera en las 78 páginas exportadas.
+
 ## 24/11/2026 · Idiomas de la web pública
 
 **Pendiente para el cierre de contenidos, antes del lanzamiento.** Conservar el español como idioma inicial y traducir la web pública completa al inglés y al alemán cuando estén terminados los textos.
