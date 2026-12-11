@@ -1,0 +1,71 @@
+{% load l10n %}
+<dialog class="fit montage" id="photo-dialog" aria-labelledby="photo-title" data-start="{% if layout_y %}y{% else %}column{% endif %}">
+  <header>
+    <h2 id="photo-title">Probar en mi foto</h2>
+    <button type="button" data-close aria-label="Cerrar ventana" autofocus>×</button>
+  </header>
+  <div class="fit-body">
+    <strong class="montage-name">{% if product %}{{ product.brand.name }} · {% endif %}{{ viewer.variant }}</strong>
+    <div data-picker>
+      <p>Haz una foto de frente, con buena luz y espacio alrededor de la zona de montaje.</p>
+      <div class="montage-pick">
+        <button type="button" data-camera>
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 7h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="13" r="4"/>
+          </svg>
+          Hacer foto
+        </button>
+        <button type="button" data-gallery>
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 6v15h15"/><rect x="6" y="3" width="15" height="15" rx="2"/><circle cx="11" cy="8" r="1.5"/><path d="M6 16l5-4 3 2 4-5 3 4"/>
+          </svg>
+          Elegir foto
+        </button>
+      </div>
+      <input type="file" accept="image/*" capture="environment" hidden>
+      <input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" hidden>
+      <p class="montage-small">La foto se procesa en tu dispositivo. Al cerrar se borra el montaje que no hayas guardado.</p>
+    </div>
+    <p data-loading role="status" hidden>Preparando la foto…</p>
+    <p data-error role="alert" hidden>No se pudo abrir la imagen. Prueba con un JPG, PNG o WebP de hasta 25 MB.</p>
+    <div data-editor hidden>
+      {% if not product %}
+        <div class="montage-tabs" role="group" aria-label="Distribución de los equipos">
+          <button type="button" data-layout="column">Vertical</button>
+          <button type="button" data-layout="y">En Y</button>
+        </div>
+      {% endif %}
+      <div class="montage-stage">
+        <canvas tabindex="0" aria-label="Montaje sobre tu foto" aria-describedby="photo-move"></canvas>
+      </div>
+      <p id="photo-move">Arrastra sobre la foto o usa las flechas del teclado para mover la selección.</p>
+      {% if not product %}
+        <div class="montage-tabs" role="group" aria-label="Mover">
+          <button type="button" data-part="-1">Conjunto</button>
+          <button type="button" data-part="0" data-image="{{ static_root }}assets/catalog/front/{{ inverter.viewer.asset }}.webp">Inversor</button>
+          <button type="button" data-part="1" data-image="{{ static_root }}assets/catalog/photo/cuadro-deye.webp">Cuadro</button>
+          <button type="button" data-part="2" data-image="{{ static_root }}assets/catalog/front/{{ battery.viewer.asset }}.webp">Batería</button>
+        </div>
+      {% else %}
+        <span hidden data-image="{{ static_root }}assets/catalog/front/{{ viewer.asset }}.webp" data-width="{{ viewer.width|unlocalize }}" data-height="{{ viewer.height|unlocalize }}"></span>
+      {% endif %}
+      <div class="montage-controls">
+        <label for="photo-size">Tamaño</label>
+        <input type="range" min="10" max="100" value="65" id="photo-size">
+        <button type="button" data-reset>Restablecer</button>
+      </div>
+      <div class="montage-actions">
+        <button class="button" type="button" data-save data-download="ROMILUZ.jpg" disabled>Guardar imagen</button>
+        <button class="button" type="button" data-share hidden>Compartir</button>
+      </div>
+      <p data-export-error role="alert" hidden>No se pudo guardar la imagen. Prueba con una foto más pequeña.</p>
+      <p data-share-hint hidden>Elige WhatsApp al compartir y selecciona ROMILUZ.</p>
+      <p class="montage-small">También puedes guardar la imagen, abrir el chat y adjuntarla.</p>
+      <a data-chat href="https://wa.me/34617919944" target="_blank" rel="noopener noreferrer">WhatsApp · +34 617 91 99 44</a>
+      <p class="montage-small">Escala visual aproximada. ROMILUZ debe comprobar las medidas y la ubicación.</p>
+      <button type="button" data-remove>Quitar foto</button>
+    </div>
+    <span hidden data-caption>Simulación</span>
+    <span hidden data-message>Hola, me gustaría consultar este montaje con ROMILUZ.</span>
+  </div>
+</dialog>

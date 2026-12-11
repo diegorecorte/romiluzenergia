@@ -1,0 +1,69 @@
+.photo-open {
+  background: var(--blue);
+  width: 100%;
+  margin-top: 10px;
+  gap: 9px;
+}
+.montage {width: min(96vw, 680px); max-height: 96dvh}
+.montage-name {display: block; color: var(--blue); margin-bottom: 8px; overflow-wrap: anywhere}
+.montage [data-editor] {text-align: center}
+.montage-pick, .montage-actions, .montage-tabs, .montage-controls, .montage-stage {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+.montage-pick {margin: 18px 0}
+.montage-pick button {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  background: #edf5fb;
+  border: 1px solid #c1d9e8;
+  border-radius: 12px;
+  padding: 18px 6px;
+  flex: 1;
+  align-self: stretch;
+}
+.montage-pick button:hover {background: #deedf7}
+.montage-stage {
+  background: #e7eef3;
+  border-radius: 10px;
+  margin-top: 8px;
+  overflow: hidden;
+}
+.montage canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 41vh;
+  max-height: 41dvh;
+  touch-action: none;
+  cursor: grab;
+}
+.montage canvas:focus-visible {outline: 3px solid #ff9a25; outline-offset: -3px}
+.montage canvas:active {cursor: grabbing}
+.montage-tabs {
+  background: #edf4f8;
+  border-radius: 10px;
+  padding: 3px;
+  gap: 2px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.montage-tabs button {flex: 1; padding: 4px 6px; border-radius: 8px}
+.montage-tabs button[aria-pressed=true] {background: var(--blue); color: white}
+.montage-controls {margin: 6px 0; font-size: 14px}
+.montage-controls label {margin: 0}
+.montage-controls input {flex: 1; width: auto; min-width: 40px; margin: 0; padding: 0; height: 40px; accent-color: var(--blue)}
+.montage [data-reset], .montage [data-remove] {text-decoration: underline; text-underline-offset: 3px}
+.montage-actions {margin-bottom: 10px; flex-wrap: wrap}
+.montage-actions .button {flex: 1; padding: 10px; font-size: 15px; color: white; align-self: stretch}
+.montage-actions [data-share] {background: #176844}
+.montage button:disabled {opacity: .55; cursor: wait}
+.montage-small, #photo-move, .montage [data-share-hint] {font-size: 14px; color: #425f71}
+.montage [data-error], .montage [data-export-error] {color: #932a14}
+.montage a[data-chat] {display: inline-block; color: #176844; padding: 5px}
+@media (max-width: 440px) {
+  .montage .fit-body {padding: 10px}
+  .montage-tabs button {font-size: 13px; padding-inline: 4px}
+}

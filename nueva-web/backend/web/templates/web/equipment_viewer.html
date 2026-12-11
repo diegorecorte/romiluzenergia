@@ -51,6 +51,12 @@
       </svg>
       {% if product.kind == 'evcharger' %}Ver en mi garaje{% elif viewer.placement == 'wall' %}Ver en mi pared{% else %}Ver en el suelo{% endif %}
     </button>
+    <button class="button photo-open" type="button" aria-controls="photo-dialog" aria-haspopup="dialog" hidden>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M3 17l5-4 4 3 5-6 4 4"/>
+      </svg>
+      Probar en mi foto
+    </button>
     <button class="button fit-open" aria-haspopup="dialog" aria-controls="fit-dialog" type="button" hidden>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
         <g transform="rotate(-38 12 12)"><rect x="1" y="7" width="22" height="10" rx="1"/><path d="M5 7v5m4-5v3m4-3v5m4-5v3"/></g>
@@ -70,3 +76,4 @@
   </div>
 </section>
 {% include 'web/equipment_fit.html' %}
+{% include 'web/equipment_photo.html' %}

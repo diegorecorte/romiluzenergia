@@ -275,6 +275,10 @@ class EquipmentCatalogTests(TestCase):
                 self.assertContains(response, 'class="button equipment-viewer-ar"')
                 self.assertContains(response, f'ar-placement="{viewer.placement}"')
                 self.assertContains(response, 'id="fit-dialog"')
+                self.assertContains(response, 'id="photo-dialog"')
+                self.assertContains(response, 'capture="environment"')
+                self.assertContains(response, f'data-image="/static/assets/catalog/front/{viewer.asset}.webp"')
+                self.assertContains(response, 'download="ROMILUZ.jpg"')
                 self.assertContains(response, 'class="fit-option"', count=1)
                 front = f'assets/catalog/front/{viewer.asset}.webp'
                 self.assertTrue((settings.SITE_DIR / front).is_file())
@@ -296,6 +300,11 @@ class EquipmentCatalogTests(TestCase):
                 self.assertContains(example, f'href="{url}{suffix}" aria-current="page"')
                 self.assertContains(example, 'data-view="panel"')
                 self.assertContains(example, 'data-panel-target=')
+                self.assertContains(example, 'id="photo-dialog"')
+                self.assertContains(example, 'data-image=', count=3)
+                self.assertContains(example, 'assets/catalog/photo/cuadro-deye.webp')
+                start = 'y' if suffix else 'column'
+                self.assertContains(example, f'data-start="{start}"')
                 self.assertContains(example, 'class="fit-option"', count=2)
                 self.assertContains(example, 'data-size="46.4 205 24.45"')
                 self.assertContains(example, 'data-size="98.5 166 24.45"')
