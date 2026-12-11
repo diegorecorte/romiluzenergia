@@ -51,6 +51,12 @@
       </svg>
       {% if product.kind == 'evcharger' %}Ver en mi garaje{% elif viewer.placement == 'wall' %}Ver en mi pared{% else %}Ver en el suelo{% endif %}
     </button>
+    <button class="button fit-open" aria-haspopup="dialog" aria-controls="fit-dialog" type="button" hidden>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+        <g transform="rotate(-38 12 12)"><rect x="1" y="7" width="22" height="10" rx="1"/><path d="M5 7v5m4-5v3m4-3v5m4-5v3"/></g>
+      </svg>
+      ¿Me cabe aquí?
+    </button>
     <button class="equipment-viewer-retry" type="button" hidden>Probar otra orientación en la pared</button>
     <div role="status" aria-live="polite">
       <p data-hint="loading" hidden>Cargando el modelo 3D…</p>
@@ -63,3 +69,4 @@
     </div>
   </div>
 </section>
+{% include 'web/equipment_fit.html' %}

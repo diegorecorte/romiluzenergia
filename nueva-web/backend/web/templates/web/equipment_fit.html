@@ -1,0 +1,59 @@
+{% load l10n %}
+<dialog class="fit" id="fit-dialog" aria-labelledby="fit-title" aria-describedby="fit-intro">
+  <header>
+    <h2 id="fit-title">¿Me cabe aquí?</h2>
+    <button type="button" data-close aria-label="Cerrar ventana" autofocus>×</button>
+  </header>
+  <div class="fit-body">
+    <strong class="fit-variant">{% if product %}{{ product.brand.name }} · {% endif %}{{ viewer.variant }}</strong>
+    <p id="fit-intro">Mide el hueco libre en centímetros. El fondo es opcional.</p>
+    <div class="fit-fields">
+      <label><span>Ancho</span><input inputmode="decimal" required maxlength="12" placeholder="cm"></label>
+      <label><span>Alto</span><input inputmode="decimal" required maxlength="12" placeholder="cm"></label>
+      <label><span>Fondo</span><input inputmode="decimal" maxlength="12" placeholder="cm"></label>
+    </div>
+    <div class="fit-actions">
+      <button type="button" data-example>Probar un ejemplo</button>
+      <button type="button" data-clear>Borrar medidas</button>
+    </div>
+    <p class="fit-error" role="alert" hidden>Usa medidas positivas con un máximo de dos decimales.</p>
+    <div class="fit-grid" aria-live="polite" aria-atomic="true">
+      {% for option in fit_options %}
+        <section class="fit-option" data-size="{{ option.width|unlocalize }} {{ option.height|unlocalize }} {{ option.depth|unlocalize }}">
+          {% if not product %}
+            <h3>{% if forloop.first %}Vertical{% else %}En Y{% endif %}</h3>
+          {% endif %}
+          <div class="fit-plan" aria-hidden="true">
+            <svg width="100%" height="100%">
+              <image href="{{ static_root }}assets/catalog/front/{{ option.asset }}.webp"/>
+              <rect class="fit-space" vector-effect="non-scaling-stroke"/>
+              <rect class="fit-outline" vector-effect="non-scaling-stroke"/>
+            </svg>
+          </div>
+          <strong class="fit-size"></strong>
+          <div class="fit-answer" hidden>
+            <strong></strong>
+            <dl>
+              <div><dt>Ancho</dt><dd></dd></div>
+              <div><dt>Alto</dt><dd></dd></div>
+              <div><dt>Fondo</dt><dd></dd></div>
+            </dl>
+          </div>
+          {% if not product %}
+            <a href="{% if forloop.first %}{% url 'installation-example' %}{% else %}{% url 'installation-example-y' %}{% endif %}">Ver en 3D</a>
+          {% endif %}
+        </section>
+      {% endfor %}
+    </div>
+    <p class="fit-key" hidden>El recuadro azul marca tu hueco. El signo + indica cuánto sobra y el − cuánto falta. Un guion indica una medida sin comprobar.</p>
+    <p class="fit-notice">Comparación orientativa de medidas exteriores. Hay que prever espacio para ventilación, cables, anclajes y mantenimiento.</p>
+    <a class="button fit-contact" target="_blank" rel="noopener noreferrer" hidden>Consultar medidas por WhatsApp</a>
+    <div hidden>
+      <span data-state="short">Falta espacio</span>
+      <span data-state="flush">Sin margen</span>
+      <span data-state="front">Caben ancho y alto</span>
+      <span data-state="inside">Cabe por medidas</span>
+      <span data-message>Hola, me gustaría que ROMILUZ revisara si este equipo cabe en mi espacio.</span>
+    </div>
+  </div>
+</dialog>

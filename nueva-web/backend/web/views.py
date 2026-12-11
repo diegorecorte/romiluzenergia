@@ -229,6 +229,7 @@ def installation_example(request, layout_y=False):
         'title': 'Instalación Deye en 3D',
         'viewer': DEYE_LAYOUT_Y if layout_y else DEYE_LAYOUT,
         'layout_y': layout_y,
+        'fit_options': [DEYE_LAYOUT, DEYE_LAYOUT_Y],
         'panel_target': '0.2925m 0.56m 0.14m' if layout_y else '0m 0.199m 0.14m',
         'inverter': pair[DEYE_INVERTER],
         'battery': pair[DEYE_BATTERY],
@@ -264,6 +265,7 @@ def catalog_product(request,slug):
         'title': str(product),
         'product': product,
         'viewer': product.viewer,
+        'fit_options': [product.viewer],
         'show_installation': slug in (DEYE_INVERTER, DEYE_BATTERY) and len(deye_pair()) == 2,
         'purchase_offers': approved_offers(product),
     })

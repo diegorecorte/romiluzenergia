@@ -274,6 +274,11 @@ class EquipmentCatalogTests(TestCase):
                 response = self.client.get('/equipos/' + product.slug)
                 self.assertContains(response, 'class="button equipment-viewer-ar"')
                 self.assertContains(response, f'ar-placement="{viewer.placement}"')
+                self.assertContains(response, 'id="fit-dialog"')
+                self.assertContains(response, 'class="fit-option"', count=1)
+                front = f'assets/catalog/front/{viewer.asset}.webp'
+                self.assertTrue((settings.SITE_DIR / front).is_file())
+                self.assertContains(response, front)
                 for ext in ('glb', 'usdz'):
                     asset = f'assets/catalog/{viewer.asset}.{ext}'
                     self.assertTrue((settings.SITE_DIR / asset).is_file())
@@ -291,6 +296,9 @@ class EquipmentCatalogTests(TestCase):
                 self.assertContains(example, f'href="{url}{suffix}" aria-current="page"')
                 self.assertContains(example, 'data-view="panel"')
                 self.assertContains(example, 'data-panel-target=')
+                self.assertContains(example, 'class="fit-option"', count=2)
+                self.assertContains(example, 'data-size="46.4 205 24.45"')
+                self.assertContains(example, 'data-size="98.5 166 24.45"')
                 viewer = example.context['viewer']
                 self.assertEqual((viewer.width, viewer.height, viewer.placement), (width, height, 'wall'))
                 enquiry = self.client.get(example.context['enquiry_url'])

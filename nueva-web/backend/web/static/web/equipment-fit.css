@@ -1,0 +1,121 @@
+.fit-open {
+  width: 100%;
+  margin-top: 10px;
+  gap: 9px;
+  color: var(--blue);
+  background: #edf5fb;
+  border: 1px solid #b1ccdf;
+}
+.fit-open:hover {background: #dcecf7}
+body:has(.fit[open]) {overflow: hidden}
+.fit {
+  color: #173c55;
+  font-weight: 400;
+  font-size: 15px;
+  border: 0;
+  border-radius: 18px;
+  padding: 0;
+  width: min(94vw, 600px);
+  max-width: none;
+  max-height: 92vh;
+  max-height: 92dvh;
+  overscroll-behavior: contain;
+  box-shadow: 0 22px 65px #001c304d;
+}
+.fit::backdrop {background: #061e34a8}
+.fit header, .fit-actions, .fit-answer dl div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.fit header {
+  padding: 8px 14px 8px 20px;
+  background: white;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  border-bottom: 1px solid #dde7ed;
+}
+.fit h2, .fit h3, .fit button, .fit a:not(.button) {
+  color: var(--blue);
+  margin: 0;
+  font-weight: 700;
+}
+.fit h2 {font-size: clamp(20px, 5vw, 25px)}
+.fit h3 {font-size: 17px}
+.fit button {
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  border: 0;
+  min-height: 42px;
+}
+.fit [data-close] {
+  font-size: 26px;
+  width: 42px;
+  background: #edf4f8;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.fit-body {padding: 14px clamp(12px, 3vw, 22px) 20px}
+.fit p {margin: 4px 0 10px; line-height: 1.4}
+.fit-variant {display: block; overflow-wrap: anywhere}
+.fit-actions button, .fit-option a {
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.fit-fields, .fit-grid {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: clamp(6px, 2vw, 12px);
+}
+.fit-fields label {margin: 0; min-width: 0}
+.fit-fields input {font-size: 16px; padding: 10px; margin-top: 3px}
+.fit-fields input[aria-invalid=true] {border-color: #b33016}
+.fit-option {
+  padding: 10px 6px;
+  border: 1px solid #c9dde9;
+  border-radius: 12px;
+  text-align: center;
+  color: #173c55;
+}
+.fit-option a {display: inline-block; padding: 8px 0 0}
+.fit-plan {
+  height: clamp(126px, 21vh, 185px);
+  border-radius: 8px;
+  background-color: #f5f9fb;
+  background-image: radial-gradient(#c0d5e0 0.8px, transparent 1px);
+  background-size: 13px 13px;
+  margin: 6px 0;
+}
+.fit-plan svg {display: block}
+.fit-space {fill: #1280bf0b; stroke: #006da8; stroke-width: 2}
+.fit-outline {fill: none}
+.fit-option[data-state=short] .fit-outline {stroke: #ab351e; stroke-dasharray: 4 3; stroke-width: 1.5}
+.fit-size, .fit-answer dl, .fit-key, .fit-notice {font-size: 13px}
+.fit-size {display: block; font-weight: 400}
+.fit-answer {margin-top: 6px; font-size: 14px}
+.fit-answer strong {
+  display: block;
+  background: #e8f5e6;
+  color: #266021;
+  border-radius: 6px;
+  padding: 4px;
+}
+.fit-option[data-state=short] strong:not(.fit-size),
+.fit-option[data-state=flush] strong:not(.fit-size) {background: #fff0dc; color: #883919}
+.fit-answer dl {margin: 5px 0 0; font-variant-numeric: tabular-nums}
+.fit-answer dl div {flex-wrap: wrap}
+.fit-answer dd {margin: 0; font-weight: 700; overflow-wrap: anywhere}
+.fit-error, .fit-answer .deficit {color: #a42a14; font-weight: 700}
+.fit .fit-key {margin-top: 10px; color: var(--blue)}
+.fit .fit-notice {margin-top: 10px; color: #456071}
+.fit-contact {width: 100%; background: #176844}
+@media (max-width: 380px) {
+  .fit-answer dl {font-size: 12px}
+  .fit-size {font-size: 12px}
+  .fit-body {padding-inline: 9px}
+}
