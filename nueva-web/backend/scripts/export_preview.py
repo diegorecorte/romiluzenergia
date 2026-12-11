@@ -24,6 +24,9 @@ with tempfile.TemporaryDirectory(prefix='romiluz-preview-') as temp:
  settings.CANONICAL_ORIGIN='https://romiluz-prueba-privada.dewyhake130.chatgpt.site'
  routes=['/herramientas','/herramientas/ahorro','/herramientas/factura','/herramientas/cubierta','/herramientas/recarga','/herramientas/backup','/diagnostico','/tienda','/area-clientes','/area-clientes/acceso','/area-clientes/demo','/','/equipos','/asi-funciona','/contacto','/compara-tu-factura','/autoconsumo-solar','/aisladas-baterias','/instalaciones-electricas','/puntos-de-recarga','/camper-autocaravanas','/proyectos','/blog','/preguntas-frecuentes','/ahorro-financiacion','/tarifas-comercializadoras','/financiacion','/aviso-legal','/politica-privacidad','/politica-cookies']
  from web.models import Article,CatalogProduct
+ from web.views import deye_pair
+ if len(deye_pair()) == 2:
+  routes.append('/equipos/instalacion-deye')
  routes += ['/blog/'+a.slug for a in Article.objects.filter(published=True)]
  routes += ['/equipos/'+p.slug for p in CatalogProduct.objects.filter(visible=True,brand__visible=True)]
  client=Client()
@@ -70,7 +73,11 @@ with tempfile.TemporaryDirectory(prefix='romiluz-preview-') as temp:
  shutil.copytree(REPO/'nueva-web/assets',OUT/'static/assets',dirs_exist_ok=True)
  shutil.copytree(BACKEND/'web/static/web',OUT/'static/web',dirs_exist_ok=True)
  (OUT/'robots.txt').write_text('User-agent: *\nDisallow: /\n')
- (OUT/'_headers').write_text('/*\n  X-Robots-Tag: noindex, nofollow\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: same-origin\n/static/assets/catalog/trydan.usdz\n  Content-Type: model/vnd.usdz+zip\n/static/assets/catalog/trydan.glb\n  Content-Type: model/gltf-binary\n')
+ headers = ['/*', '  X-Robots-Tag: noindex, nofollow', '  X-Content-Type-Options: nosniff', '  Referrer-Policy: same-origin']
+ for ext, mime in [('usdz', 'model/vnd.usdz+zip'), ('glb', 'model/gltf-binary')]:
+  for asset in sorted((OUT/'static/assets/catalog').glob('*.'+ext)):
+   headers.extend(['/'+asset.relative_to(OUT).as_posix(), '  Content-Type: '+mime])
+ (OUT/'_headers').write_text('\n'.join(headers)+'\n')
  (OUT/'preview.css').write_text('.preview-banner{padding:9px 4%;background:#f0f5f8;border-bottom:1px solid #d4e0e8;font:12px/1.4 Arial,sans-serif;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:#054e83}.preview-banner a{font-weight:bold;color:#054e83}.preview-banner strong{letter-spacing:.08em}')
  (OUT/'preview.js').write_text('''document.querySelectorAll('form[data-preview]').forEach(form=>form.addEventListener('submit',event=>{event.preventDefault();event.stopImmediatePropagation();const status=form.querySelector('[role="status"]');if(status)status.textContent='Esta prueba no envía solicitudes. Puedes revisar los campos y el texto preparado para WhatsApp.';},true));const q=new URLSearchParams(location.search);const service=document.querySelector('[name="servicio"]');const comment=document.querySelector('[name="comentario"]');if(comment&&q.has('producto')&&q.has('comentario'))comment.value=q.get('comentario').slice(0,2000);if(service&&q.has('servicio')){service.value=q.get('servicio');service.dispatchEvent(new Event('change'));const need=document.querySelector('[name="necesidad"]');if(need&&q.has('necesidad')&&[...need.options].some(option=>option.value===q.get('necesidad')))need.value=q.get('necesidad');}''')
  # Comprobar que no quedan páginas ni recursos locales rotos.

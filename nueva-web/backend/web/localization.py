@@ -52,6 +52,8 @@ def localize(markup, path, language):
         if element.tag == 'option' and 'value' not in element.attrib:
             element.set('value', element.text_content())
         if element.tag not in ('script', 'style', 'textarea') and element.text:
+            if language != 'en' and element.tag == 'dd' and element.text.endswith(' cm'):
+                element.text = element.text.replace('.', ',')
             element.text = translate(element.text)
         if element.tail:
             element.tail = translate(element.tail)

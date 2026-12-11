@@ -1,0 +1,23 @@
+{% extends 'web/base.html' %}
+{% block description %}Explora un inversor Deye de 6 kW, una batería de 16 kWh y un cuadro de protecciones en tu pared.{% endblock %}
+{% block extra_head %}{% include 'web/viewer_assets.html' %}{% endblock %}
+{% block content %}
+<section class="product-detail wrap section">
+  <a class="product-back" href="{% url 'catalog' %}">← Volver a equipos</a>
+  <div class="product-detail-layout">
+    {% include 'web/equipment_viewer.html' %}
+    <div class="product-detail-copy">
+      <p class="eyebrow">ROMILUZ · 3D</p>
+      <h1>Instalación Deye en 3D</h1>
+      <p>Explora un inversor Deye de 6 kW, una batería de 16 kWh y un cuadro de protecciones en tu pared.</p>
+      <ul class="installation-components">
+        <li><a href="{% url 'catalog-product' inverter.slug %}">{{ inverter.viewer.variant }}</a></li>
+        <li><a href="{% url 'catalog-product' battery.slug %}">{{ battery.viewer.variant }}</a></li>
+        <li>Cuadro de protecciones</li>
+      </ul>
+      <p>La posición de los equipos y el tamaño del cuadro son orientativos. Revisamos los anclajes, la ventilación y las distancias antes de instalar.</p>
+      <a class="button" href="{{ enquiry_url }}">Solicitar presupuesto</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

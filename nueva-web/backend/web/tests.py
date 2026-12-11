@@ -263,6 +263,35 @@ class WebsiteTests(TestCase):
 class EquipmentCatalogTests(TestCase):
     @classmethod
     def setUpTestData(cls):call_command('seed_content',verbosity=0)
+    def test_viewer_assets_and_controls_for_seeded_products(self):
+        from django.conf import settings
+        from .models import CatalogProduct
+
+        for product in CatalogProduct.objects.all():
+            with self.subTest(slug=product.slug):
+                viewer = product.viewer
+                self.assertIsNotNone(viewer)
+                response = self.client.get('/equipos/' + product.slug)
+                self.assertContains(response, 'class="button equipment-viewer-ar"')
+                self.assertContains(response, f'ar-placement="{viewer.placement}"')
+                for ext in ('glb', 'usdz'):
+                    asset = f'assets/catalog/{viewer.asset}.{ext}'
+                    self.assertTrue((settings.SITE_DIR / asset).is_file())
+                    self.assertContains(response, asset)
+
+    def test_installation_enquiry_and_product_visibility(self):
+        from .models import CatalogProduct
+
+        url = '/equipos/instalacion-deye'
+        example = self.client.get(url)
+        self.assertContains(example, 'instalacion-deye.usdz')
+        enquiry = self.client.get(example.context['enquiry_url'])
+        self.assertIn('SE-F16 Max', enquiry.context['form'].initial['comentario'])
+        CatalogProduct.objects.filter(slug='deye-se-f16-max').update(visible=False)
+        self.assertEqual(self.client.get(url).status_code, 404)
+        self.assertNotContains(self.client.get('/equipos'), url)
+        self.assertNotContains(self.client.get('/equipos/deye-hibrido-sg06'), url)
+
     def test_filter_by_brand_and_type(self):
         response=self.client.get('/equipos',{'marca':'Deye'})
         self.assertEqual(response.status_code,200)

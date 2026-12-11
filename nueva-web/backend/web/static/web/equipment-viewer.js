@@ -1,10 +1,10 @@
-const panel = document.querySelector('.trydan');
+const panel = document.querySelector('.equipment-viewer');
 const model = panel.querySelector('model-viewer');
-const photo = panel.querySelector('.trydan-photo');
-const modes = panel.querySelector('.trydan-modes');
-const front = panel.querySelector('.trydan-front');
-const garage = panel.querySelector('.trydan-ar');
-const retry = panel.querySelector('.trydan-retry');
+const photo = panel.querySelector('.equipment-viewer-photo');
+const modes = panel.querySelector('.equipment-viewer-modes');
+const front = panel.querySelector('.equipment-viewer-front');
+const placeButton = panel.querySelector('.equipment-viewer-ar');
+const retry = panel.querySelector('.equipment-viewer-retry');
 
 function showHint(name) {
   for (const hint of panel.querySelectorAll('[data-hint]')) {
@@ -14,7 +14,7 @@ function showHint(name) {
 
 function faceForward() {
   // WebXR starts from the orbit chosen in the product viewer.
-  model.cameraOrbit = model.getAttribute('camera-orbit');
+  model.cameraOrbit = '0deg 90deg 97%';
   model.fieldOfView = 'auto';
   model.cameraTarget = 'auto auto auto';
   model.jumpCameraToGoal();
@@ -39,7 +39,7 @@ function selectView(name) {
 function fallback() {
   front.hidden = true;
   modes.hidden = true;
-  garage.hidden = true;
+  placeButton.hidden = true;
   retry.hidden = true;
   photo.hidden = false;
   showHint('error');
@@ -50,20 +50,20 @@ modes.addEventListener('click', event => {
   if (button) selectView(button.dataset.view);
 });
 
-garage.addEventListener('click', () => openGarage(false));
-retry.addEventListener('click', () => openGarage(true));
+placeButton.addEventListener('click', () => openPlacement(false));
+retry.addEventListener('click', () => openPlacement(true));
 
-async function openGarage(useAutomaticPlacement) {
+async function openPlacement(useAutomaticPlacement) {
   selectView('model');
   if (!model.canActivateAR) {
     showHint('unsupported');
     return;
   }
-  showHint('wall');
-  const wallModel = model.iosSrc;
+  showHint(model.arPlacement);
+  const nativeModel = model.iosSrc;
   const quickLook = document.createElement('a').relList.supports('ar');
-  retry.hidden = !quickLook;
-  garage.disabled = retry.disabled = true;
+  retry.hidden = !quickLook || model.arPlacement !== 'wall';
+  placeButton.disabled = retry.disabled = true;
   try {
     // Quick Look can also place a USDZ generated from the upright GLB on the device.
     if (useAutomaticPlacement) model.iosSrc = null;
@@ -71,8 +71,8 @@ async function openGarage(useAutomaticPlacement) {
   } catch {
     showHint('camera');
   } finally {
-    if (useAutomaticPlacement) model.iosSrc = wallModel;
-    garage.disabled = retry.disabled = false;
+    if (useAutomaticPlacement) model.iosSrc = nativeModel;
+    placeButton.disabled = retry.disabled = false;
   }
 }
 
@@ -82,8 +82,9 @@ model.addEventListener('ar-status', event => {
 });
 model.addEventListener('load', () => {
   modes.hidden = false;
-  garage.hidden = false;
-  selectView('model');
+  placeButton.hidden = false;
+  photo.hidden = true;
+  showHint('model');
 });
 model.addEventListener('error', fallback);
 showHint('loading');

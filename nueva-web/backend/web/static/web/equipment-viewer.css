@@ -1,4 +1,4 @@
-.trydan {
+.equipment-viewer {
   min-width: 0;
   overflow: hidden;
   border: 1px solid #d5e2e9;
@@ -6,28 +6,28 @@
   color: #173c55;
   text-align: center;
 }
-.trydan-stage {
+.equipment-viewer-stage {
   position: relative;
   height: clamp(310px, 42vw, 430px);
   background: radial-gradient(ellipse at 38% 30%, #fff, #edf4f8 82%);
 }
-.trydan model-viewer {
+.equipment-viewer model-viewer {
   width: 100%;
   height: 100%;
   --progress-bar-color: var(--green);
 }
-.trydan-photo {
+.equipment-viewer-photo {
   position: absolute;
   inset: 0;
   padding: 48px 20px 14px;
   background: white;
 }
-.trydan-photo img {
+.equipment-viewer-photo img {
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
-.trydan-modes {
+.equipment-viewer-modes {
   position: absolute;
   top: 10px;
   right: 12px;
@@ -37,7 +37,7 @@
   border-radius: 24px;
   box-shadow: 0 1px 6px #11375222;
 }
-.trydan-modes button, .trydan-front {
+.equipment-viewer-modes button, .equipment-viewer-front {
   min-width: 50px;
   padding: 8px 12px;
   border: 0;
@@ -49,50 +49,50 @@
   background: white;
   color: var(--blue);
 }
-.trydan-front {
+.equipment-viewer-front {
   position: absolute;
   bottom: 12px;
   left: 12px;
   min-height: 40px;
   box-shadow: 0 1px 6px #11375222;
 }
-.trydan-modes [aria-pressed=true] {
+.equipment-viewer-modes [aria-pressed=true] {
   background: var(--blue);
   color: white;
 }
-.trydan-panel {
+.equipment-viewer-panel {
   padding: 16px clamp(12px, 3vw, 30px);
   border-top: 1px solid #d5e2e9;
 }
-.trydan dl {
+.equipment-viewer dl {
   margin: 0;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
 }
-.trydan dl div + div {
+.equipment-viewer dl div + div {
   border-left: 1px solid #d5e2e9;
 }
-.trydan dt, .trydan-panel p {
+.equipment-viewer dt, .equipment-viewer-panel p {
   color: #425f71;
   font-size: 14px;
   line-height: 1.4;
 }
-.trydan-panel p {
+.equipment-viewer-panel p {
   margin: 10px 0 0;
 }
-.trydan dd {
+.equipment-viewer dd {
   margin: 0;
   font-size: clamp(16px, 1.5vw, 20px);
   font-weight: 700;
   color: var(--blue);
 }
-.trydan-ar {
+.equipment-viewer-ar {
   margin-top: 16px;
   gap: 10px;
   width: 100%;
   background: #34752c;
 }
-.trydan-retry {
+.equipment-viewer-retry {
   margin-top: 6px;
   padding: 10px;
   border: 0;
@@ -101,4 +101,18 @@
   font: inherit;
   text-decoration: underline;
   cursor: pointer;
+}
+.equipment-viewer-panel > strong {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--blue);
+  overflow-wrap: anywhere;
+}
+.installation-components {
+  padding-left: 20px;
+  line-height: 2;
+}
+.installation-components a {
+  color: var(--blue);
+  font-weight: 700;
 }

@@ -6,6 +6,7 @@ from django.core.files.base import ContentFile
 from django.core.validators import MinValueValidator, MaxValueValidator
 from PIL import Image, ImageOps
 from django.utils import timezone
+from .equipment import DEYE_INVERTER, EQUIPMENT_VIEWS
 
 class Service(models.Model):
     title = models.CharField('Título',max_length=120)
@@ -257,12 +258,14 @@ class CatalogProduct(models.Model):
         optimize_image(self.image)
         super().save(*args,**kwargs)
     @property
-    def has_trydan_viewer(self):
-        return self.slug in ('v2c-trydan-7-4', 'v2c-trydan-22')
+    def viewer(self):
+        return EQUIPMENT_VIEWS.get(self.slug)
 
     @property
     def interest_text(self):return f'Me interesa {self.brand.name} {self.title} ({self.capacity}). Quisiera asesoramiento para mi instalación.'
     def enquiry_text(self,mode=''):
+        if mode == 'conjunto' and self.slug == DEYE_INVERTER:
+            return 'Quiero un estudio de instalación con inversor Deye de 6 kW, batería SE-F16 Max de 16 kWh y cuadro de protecciones.'
         suffix={'suministro':' Me interesa solo el suministro del equipo.','instalacion':' Quiero un estudio con instalación.'}.get(mode,'')
         return self.interest_text+suffix
     @property
@@ -279,7 +282,7 @@ class CatalogProduct(models.Model):
         from urllib.parse import urlencode
         from django.urls import reverse
         params={'producto':self.slug,'servicio':self.enquiry_service,'necesidad':self.enquiry_need,'comentario':self.enquiry_text(mode)}
-        if mode in ('suministro','instalacion'):params['modalidad']=mode
+        if mode in ('suministro','instalacion','conjunto'):params['modalidad']=mode
         return reverse('contact')+'?'+urlencode(params)
     @property
     def contact_url(self):return self.enquiry_url()

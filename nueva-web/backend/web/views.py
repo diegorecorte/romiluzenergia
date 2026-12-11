@@ -12,6 +12,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_GET,require_http_methods
 from .forms import ContactForm,GROUPS
+from .equipment import DEYE_BATTERY, DEYE_INVERTER, DEYE_LAYOUT
 from .models import Service,Project,ProjectPhoto,Article,Lead,Invoice,LegalText,FinanceTerms,FAQ,HomeSection,HeroSlide,Review,Brand,CatalogProduct
 from .services import allowed_rate,notify,payment
 
@@ -213,6 +214,26 @@ def energy(request):
     return render(request,'web/energy.html',{'title':'Así funciona tu instalación solar','equipment_groups':groups})
 
 
+def deye_pair():
+    return CatalogProduct.objects.filter(
+        visible=True, brand__visible=True, slug__in=(DEYE_INVERTER, DEYE_BATTERY)
+    ).in_bulk(field_name='slug')
+
+
+@require_GET
+def installation_example(request):
+    pair = deye_pair()
+    if len(pair) != 2:
+        raise Http404
+    return render(request, 'web/installation_example.html', {
+        'title': 'Instalación Deye en 3D',
+        'viewer': DEYE_LAYOUT,
+        'inverter': pair[DEYE_INVERTER],
+        'battery': pair[DEYE_BATTERY],
+        'enquiry_url': pair[DEYE_INVERTER].enquiry_url('conjunto'),
+    })
+
+
 @require_GET
 def catalog(request):
     products=CatalogProduct.objects.select_related('brand').filter(visible=True,brand__visible=True)
@@ -220,11 +241,27 @@ def catalog(request):
     kind=request.GET.get('tipo','')
     if brand:products=products.filter(brand__name=brand)
     if kind:products=products.filter(kind=kind)
-    return render(request,'web/catalog.html',{'title':'Inversores, baterías, paneles y equipos de carga','products':products,'selected_brand':brand,'selected_kind':kind,'product_kinds':CatalogProduct._meta.get_field('kind').choices,'powergem_reference':CatalogProduct.objects.filter(slug='hinaess-powergem',visible=True,brand__visible=True).first()})
+    return render(request, 'web/catalog.html', {
+        'title': 'Inversores, baterías, paneles y equipos de carga',
+        'products': products,
+        'show_installation': len(deye_pair()) == 2,
+        'selected_brand': brand,
+        'selected_kind': kind,
+        'product_kinds': CatalogProduct._meta.get_field('kind').choices,
+        'powergem_reference': CatalogProduct.objects.filter(
+            slug='hinaess-powergem', visible=True, brand__visible=True
+        ).first(),
+    })
 
 
 @require_GET
 def catalog_product(request,slug):
     product=get_object_or_404(CatalogProduct.objects.select_related('brand'),slug=slug,visible=True,brand__visible=True)
     from .tool_views import approved_offers
-    return render(request,'web/catalog_product.html',{'title':str(product),'product':product,'purchase_offers':approved_offers(product)})
+    return render(request, 'web/catalog_product.html', {
+        'title': str(product),
+        'product': product,
+        'viewer': product.viewer,
+        'show_installation': slug in (DEYE_INVERTER, DEYE_BATTERY) and len(deye_pair()) == 2,
+        'purchase_offers': approved_offers(product),
+    })
