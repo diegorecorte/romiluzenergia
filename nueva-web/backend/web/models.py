@@ -257,6 +257,10 @@ class CatalogProduct(models.Model):
         optimize_image(self.image)
         super().save(*args,**kwargs)
     @property
+    def has_trydan_viewer(self):
+        return self.slug in ('v2c-trydan-7-4', 'v2c-trydan-22')
+
+    @property
     def interest_text(self):return f'Me interesa {self.brand.name} {self.title} ({self.capacity}). Quisiera asesoramiento para mi instalación.'
     def enquiry_text(self,mode=''):
         suffix={'suministro':' Me interesa solo el suministro del equipo.','instalacion':' Quiero un estudio con instalación.'}.get(mode,'')

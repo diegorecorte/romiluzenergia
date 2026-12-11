@@ -1,0 +1,87 @@
+.trydan {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #d5e2e9;
+  border-radius: 16px;
+  color: #173c55;
+  text-align: center;
+}
+.trydan-stage {
+  position: relative;
+  height: clamp(310px, 42vw, 430px);
+  background: radial-gradient(ellipse at 38% 30%, #fff, #edf4f8 82%);
+}
+.trydan model-viewer {
+  width: 100%;
+  height: 100%;
+  --progress-bar-color: var(--green);
+}
+.trydan-photo {
+  position: absolute;
+  inset: 0;
+  padding: 48px 20px 14px;
+  background: white;
+}
+.trydan-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.trydan-modes {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  padding: 3px;
+  display: flex;
+  background: white;
+  border-radius: 24px;
+  box-shadow: 0 1px 6px #11375222;
+}
+.trydan-modes button {
+  min-width: 50px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 20px;
+  font-size: 14px;
+  font-family: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  background: white;
+  color: var(--blue);
+}
+.trydan-modes [aria-pressed=true] {
+  background: var(--blue);
+  color: white;
+}
+.trydan-panel {
+  padding: 16px clamp(12px, 3vw, 30px);
+  border-top: 1px solid #d5e2e9;
+}
+.trydan dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.trydan dl div + div {
+  border-left: 1px solid #d5e2e9;
+}
+.trydan dt, .trydan-panel p {
+  color: #425f71;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.trydan-panel p {
+  margin: 10px 0 0;
+}
+.trydan dd {
+  margin: 0;
+  font-size: clamp(16px, 1.5vw, 20px);
+  font-weight: 700;
+  color: var(--blue);
+}
+.trydan-ar {
+  margin-top: 16px;
+  gap: 10px;
+  width: 100%;
+  background: #34752c;
+}
