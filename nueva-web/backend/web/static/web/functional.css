@@ -109,8 +109,17 @@
 .footer-group a,.footer-legal a { display:flex; gap:.65rem; align-items:center; min-height:44px; width:fit-content; max-width:100%; line-height:1.35; }
 .footer-group a span { overflow-wrap:anywhere; }
 .site-footer .footer-icon,.site-footer .social-icon { display:block; flex:none; width:22px; height:22px; color:#075784; }
-.site-footer .instagram-icon { color:#ae2662; }
-.site-footer a[href*="wa.me"] .footer-icon { color:#147548; }
+/* Brand glyphs retain their embedded colours. Pictograms use their own accent. */
+.site-footer .instagram-icon { color:white; background:radial-gradient(circle at 25% 100%,#ffdc80,#f77737 29%,#e1306c 57%,#833ab4 84%); border-radius:6px; padding:2px; box-sizing:border-box; }
+.site-footer .footer-icon-phone { color:#fff; background:#1676bf; padding:4px; box-sizing:border-box; border-radius:50%; fill:currentColor; }
+.site-footer .footer-icon-tools { color:#246eb5; fill:#e1f1ff; }
+.site-footer .footer-icon-shop { color:#bb4b13; fill:#ffe4c5; }
+.site-footer .footer-icon-blog { color:#7845aa; fill:#efe4ff; }
+.site-footer .footer-icon-house { color:#24815a; fill:#d2f3df; }
+.site-footer .footer-icon-faq { color:#116b8e; fill:#d6f1fc; }
+.site-footer .footer-icon-legal { color:#806020; fill:#ffe6a3; }
+.site-footer .footer-icon-privacy { color:#236a61; fill:#d3f0e7; }
+.site-footer .footer-icon-cookies { color:#94592a; fill:#f9d5a5; }
 .footer-bottom { margin-top:1.8rem; padding-top:.7rem; border-top:1px solid #cad9e1; display:flex; gap:.5rem 2rem; flex-wrap:wrap; align-items:center; justify-content:space-between; font-size:.9rem; }
 .footer-bottom p { margin:0; }
 .footer-legal { display:flex; flex-wrap:wrap; gap:.25rem 1rem; }
