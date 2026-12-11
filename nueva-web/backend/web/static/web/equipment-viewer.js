@@ -21,19 +21,27 @@ function faceForward() {
   front.hidden = true;
 }
 
-front.addEventListener('click', faceForward);
+front.addEventListener('click', () => selectView('model'));
 model.addEventListener('camera-change', event => {
   if (event.detail.source === 'user-interaction' && photo.hidden) front.hidden = false;
 });
 
 function selectView(name) {
   front.hidden = true;
-  photo.hidden = name === 'model';
-  if (photo.hidden) faceForward();
+  photo.hidden = name !== 'photo';
+  if (name === 'model') faceForward();
+  if (name === 'panel') {
+    // Frame the 40 cm enclosure even on narrow phones.
+    const distance = 1.05 * Math.max(1, model.clientHeight / model.clientWidth);
+    model.cameraTarget = model.dataset.panelTarget;
+    model.cameraOrbit = `0deg 90deg ${distance}m`;
+    model.fieldOfView = 'auto';
+    model.jumpCameraToGoal();
+  }
   for (const button of modes.querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(button.dataset.view === name));
   }
-  showHint(name);
+  showHint(name === 'panel' ? 'model' : name);
 }
 
 function fallback() {

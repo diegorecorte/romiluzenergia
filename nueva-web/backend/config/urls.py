@@ -26,6 +26,7 @@ urlpatterns=[
  path('',views.homepage,name='home'),
  path('equipos',views.catalog,name='catalog'),
  path('equipos/instalacion-deye',views.installation_example,name='installation-example'),
+ path('equipos/instalacion-deye-y',views.installation_example,{'layout_y': True},name='installation-example-y'),
  path('equipos/<slug:slug>',views.catalog_product,name='catalog-product'),
  path('asi-funciona',views.energy,name='energy'),
  path('contacto',views.contact,name='contact'),

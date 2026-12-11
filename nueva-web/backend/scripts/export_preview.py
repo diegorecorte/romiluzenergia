@@ -26,7 +26,7 @@ with tempfile.TemporaryDirectory(prefix='romiluz-preview-') as temp:
  from web.models import Article,CatalogProduct
  from web.views import deye_pair
  if len(deye_pair()) == 2:
-  routes.append('/equipos/instalacion-deye')
+  routes.extend(['/equipos/instalacion-deye', '/equipos/instalacion-deye-y'])
  routes += ['/blog/'+a.slug for a in Article.objects.filter(published=True)]
  routes += ['/equipos/'+p.slug for p in CatalogProduct.objects.filter(visible=True,brand__visible=True)]
  client=Client()

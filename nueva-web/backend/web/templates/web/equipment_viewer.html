@@ -3,12 +3,13 @@
 <section class="equipment-viewer" aria-label="{{ viewer.variant }}">
   <div class="equipment-viewer-stage">
     <model-viewer
-      src="{{ static_root }}assets/catalog/{{ viewer.asset }}.glb?v=2"
-      ios-src="{{ static_root }}assets/catalog/{{ viewer.asset }}.usdz?v=2"
+      src="{{ static_root }}assets/catalog/{{ viewer.asset }}.glb?v={% if product %}2{% else %}3{% endif %}"
+      ios-src="{{ static_root }}assets/catalog/{{ viewer.asset }}.usdz?v={% if product %}2{% else %}3{% endif %}"
+      {% if panel_target %}data-panel-target="{{ panel_target }}"{% endif %}
       alt="{{ viewer.variant }} · 3D"
       loading="eager" camera-controls touch-action="pan-y"
       camera-orbit="{% if viewer.placement == 'floor' %}16deg 76deg 97%{% else %}0deg 90deg 97%{% endif %}" disable-pan
-      min-camera-orbit="auto {% if viewer.placement == 'floor' %}32{% else %}75{% endif %}deg 42%" max-camera-orbit="auto 105deg 110%"
+      min-camera-orbit="auto {% if viewer.placement == 'floor' %}32{% else %}75{% endif %}deg {% if panel_target %}0.75m{% else %}42%{% endif %}" max-camera-orbit="auto 105deg 110%"
       shadow-intensity="0.7" exposure="1.1" interaction-prompt="none"
       ar ar-placement="{{ viewer.placement }}" ar-scale="fixed" ar-modes="webxr quick-look">
       <span slot="ar-button" hidden></span>
@@ -17,12 +18,13 @@
       {% if product %}
         {% include 'web/product_image.html' %}
       {% else %}
-        <img src="{% static 'assets/catalog/instalacion-deye.webp' %}" alt="Instalación Deye en 3D" width="1200" height="760">
+        <img src="{{ static_root }}assets/catalog/{{ viewer.asset }}.webp?v=3" alt="Instalación Deye en 3D" width="900" height="1400">
       {% endif %}
     </div>
     <button class="equipment-viewer-front" type="button" hidden>Vista frontal</button>
     <div class="equipment-viewer-modes" role="group" aria-label="Vista del equipo" hidden>
       <button type="button" aria-pressed="true" data-view="model">3D</button>
+      {% if panel_target %}<button type="button" aria-pressed="false" data-view="panel">Ver cuadro</button>{% endif %}
       <button type="button" aria-pressed="false" data-view="photo">{% if product %}Foto{% else %}Imagen{% endif %}</button>
     </div>
   </div>

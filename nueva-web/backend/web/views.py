@@ -12,7 +12,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_GET,require_http_methods
 from .forms import ContactForm,GROUPS
-from .equipment import DEYE_BATTERY, DEYE_INVERTER, DEYE_LAYOUT
+from .equipment import DEYE_BATTERY, DEYE_INVERTER, DEYE_LAYOUT, DEYE_LAYOUT_Y
 from .models import Service,Project,ProjectPhoto,Article,Lead,Invoice,LegalText,FinanceTerms,FAQ,HomeSection,HeroSlide,Review,Brand,CatalogProduct
 from .services import allowed_rate,notify,payment
 
@@ -221,16 +221,18 @@ def deye_pair():
 
 
 @require_GET
-def installation_example(request):
+def installation_example(request, layout_y=False):
     pair = deye_pair()
     if len(pair) != 2:
         raise Http404
     return render(request, 'web/installation_example.html', {
         'title': 'Instalación Deye en 3D',
-        'viewer': DEYE_LAYOUT,
+        'viewer': DEYE_LAYOUT_Y if layout_y else DEYE_LAYOUT,
+        'layout_y': layout_y,
+        'panel_target': '0.2925m 0.56m 0.14m' if layout_y else '0m 0.199m 0.14m',
         'inverter': pair[DEYE_INVERTER],
         'battery': pair[DEYE_BATTERY],
-        'enquiry_url': pair[DEYE_INVERTER].enquiry_url('conjunto'),
+        'enquiry_url': pair[DEYE_INVERTER].enquiry_url('conjunto-y' if layout_y else 'conjunto'),
     })
 
 

@@ -116,3 +116,54 @@
   color: var(--blue);
   font-weight: 700;
 }
+.installation-view {
+  min-width: 0;
+}
+.installation-layouts {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin-bottom: 12px;
+  padding: 5px;
+  border-radius: 16px;
+  background: #edf4f8;
+}
+.installation-layouts a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 9px 4px;
+  border-radius: 12px;
+  color: var(--blue);
+  font-weight: 700;
+  text-decoration: none;
+}
+.installation-layouts svg {
+  stroke: currentColor;
+  stroke-width: 1.6;
+  fill: none;
+}
+.installation-layouts a:hover {
+  background: #dceaf2;
+}
+.installation-layouts a[aria-current] {
+  background: var(--blue);
+  color: white;
+}
+.installation-view .equipment-viewer-stage {
+  box-sizing: border-box;
+  height: clamp(390px, 55vh, 590px);
+  padding-top: 56px;
+}
+.installation-view .equipment-viewer-modes {
+  right: 50%;
+  transform: translateX(50%);
+  white-space: nowrap;
+}
+.installation-view .equipment-viewer-modes button {
+  padding: 10px clamp(7px, 2.3vw, 14px);
+}
+.installation-view .equipment-viewer-photo {
+  padding-top: 56px;
+}

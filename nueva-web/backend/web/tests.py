@@ -283,12 +283,23 @@ class EquipmentCatalogTests(TestCase):
         from .models import CatalogProduct
 
         url = '/equipos/instalacion-deye'
-        example = self.client.get(url)
-        self.assertContains(example, 'instalacion-deye.usdz')
-        enquiry = self.client.get(example.context['enquiry_url'])
-        self.assertIn('SE-F16 Max', enquiry.context['form'].initial['comentario'])
+        for suffix, layout, width, height in [('', 'vertical', 46.4, 205), ('-y', 'en Y', 98.5, 166)]:
+            with self.subTest(layout=layout):
+                example = self.client.get(url + suffix)
+                for extension in ['glb', 'usdz', 'webp']:
+                    self.assertContains(example, f'instalacion-deye{suffix}.{extension}')
+                self.assertContains(example, f'href="{url}{suffix}" aria-current="page"')
+                self.assertContains(example, 'data-view="panel"')
+                self.assertContains(example, 'data-panel-target=')
+                viewer = example.context['viewer']
+                self.assertEqual((viewer.width, viewer.height, viewer.placement), (width, height, 'wall'))
+                enquiry = self.client.get(example.context['enquiry_url'])
+                comment = enquiry.context['form'].initial['comentario']
+                self.assertIn('SE-F16 Max', comment)
+                self.assertIn(layout, comment)
         CatalogProduct.objects.filter(slug='deye-se-f16-max').update(visible=False)
         self.assertEqual(self.client.get(url).status_code, 404)
+        self.assertEqual(self.client.get(url + '-y').status_code, 404)
         self.assertNotContains(self.client.get('/equipos'), url)
         self.assertNotContains(self.client.get('/equipos/deye-hibrido-sg06'), url)
 

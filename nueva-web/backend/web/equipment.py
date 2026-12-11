@@ -65,4 +65,5 @@ EQUIPMENT_VIEWS = {
     'victron-smartsolar-mppt': EquipmentView('victron-smartsolar-mppt', 'SmartSolar MPPT 100/50', 18.6, 13, 7, 'wall'),
 }
 
-DEYE_LAYOUT = EquipmentView('instalacion-deye', 'Deye · 6 kW + 16 kWh', 178.4, 91.4, 24.45, 'wall', approximate=True)
+DEYE_LAYOUT = EquipmentView('instalacion-deye', 'Deye · 6 kW + 16 kWh', 46.4, 205, 24.45, 'wall', approximate=True)
+DEYE_LAYOUT_Y = EquipmentView('instalacion-deye-y', 'Deye · 6 kW + 16 kWh', 98.5, 166, 24.45, 'wall', approximate=True)

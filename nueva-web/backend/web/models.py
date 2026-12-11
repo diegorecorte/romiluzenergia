@@ -264,8 +264,9 @@ class CatalogProduct(models.Model):
     @property
     def interest_text(self):return f'Me interesa {self.brand.name} {self.title} ({self.capacity}). Quisiera asesoramiento para mi instalación.'
     def enquiry_text(self,mode=''):
-        if mode == 'conjunto' and self.slug == DEYE_INVERTER:
-            return 'Quiero un estudio de instalación con inversor Deye de 6 kW, batería SE-F16 Max de 16 kWh y cuadro de protecciones.'
+        if mode in ('conjunto', 'conjunto-y') and self.slug == DEYE_INVERTER:
+            layout = 'en Y' if mode == 'conjunto-y' else 'vertical'
+            return f'Quiero un estudio de instalación {layout} con inversor Deye de 6 kW, batería SE-F16 Max de 16 kWh y cuadro de protecciones.'
         suffix={'suministro':' Me interesa solo el suministro del equipo.','instalacion':' Quiero un estudio con instalación.'}.get(mode,'')
         return self.interest_text+suffix
     @property
@@ -282,7 +283,7 @@ class CatalogProduct(models.Model):
         from urllib.parse import urlencode
         from django.urls import reverse
         params={'producto':self.slug,'servicio':self.enquiry_service,'necesidad':self.enquiry_need,'comentario':self.enquiry_text(mode)}
-        if mode in ('suministro','instalacion','conjunto'):params['modalidad']=mode
+        if mode in ('suministro','instalacion','conjunto','conjunto-y'):params['modalidad']=mode
         return reverse('contact')+'?'+urlencode(params)
     @property
     def contact_url(self):return self.enquiry_url()

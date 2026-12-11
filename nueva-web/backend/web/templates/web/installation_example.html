@@ -5,15 +5,35 @@
 <section class="product-detail wrap section">
   <a class="product-back" href="{% url 'catalog' %}">← Volver a equipos</a>
   <div class="product-detail-layout">
-    {% include 'web/equipment_viewer.html' %}
+    <div class="installation-view">
+      <div class="installation-layouts" role="group" aria-label="Distribución de los equipos">
+        <a href="{% url 'installation-example' %}"{% if not layout_y %} aria-current="page"{% endif %}>
+          <svg width="26" height="32" viewBox="0 0 26 32" aria-hidden="true">
+            <path d="M13 8v14"/><rect x="9" y="2" width="8" height="7" rx="1"/><rect x="8" y="12" width="10" height="6" rx="1"/><rect x="8" y="21" width="10" height="10" rx="1"/>
+          </svg>
+          Vertical
+        </a>
+        <a href="{% url 'installation-example-y' %}"{% if layout_y %} aria-current="page"{% endif %}>
+          <svg width="26" height="32" viewBox="0 0 26 32" aria-hidden="true">
+            <path d="M5 10v5h15V9m-7 6v5"/><rect x="1" y="2" width="8" height="9" rx="1"/><rect x="15" y="3" width="10" height="7" rx="1"/><rect x="8" y="20" width="10" height="11" rx="1"/>
+          </svg>
+          En Y
+        </a>
+      </div>
+      {% include 'web/equipment_viewer.html' %}
+    </div>
     <div class="product-detail-copy">
       <p class="eyebrow">ROMILUZ · 3D</p>
       <h1>Instalación Deye en 3D</h1>
-      <p>Explora un inversor Deye de 6 kW, una batería de 16 kWh y un cuadro de protecciones en tu pared.</p>
+      {% if layout_y %}
+        <p>La canaleta une el inversor y el cuadro, y baja por el centro hasta la batería.</p>
+      {% else %}
+        <p>El inversor, el cuadro y la batería van en columna para aprovechar una pared estrecha.</p>
+      {% endif %}
       <ul class="installation-components">
         <li><a href="{% url 'catalog-product' inverter.slug %}">{{ inverter.viewer.variant }}</a></li>
         <li><a href="{% url 'catalog-product' battery.slug %}">{{ battery.viewer.variant }}</a></li>
-        <li>Cuadro de protecciones</li>
+        <li>Cuadro con protecciones de corriente continua (CC) y alterna (CA)</li>
       </ul>
       <p>La posición de los equipos y el tamaño del cuadro son orientativos. Revisamos los anclajes, la ventilación y las distancias antes de instalar.</p>
       <a class="button" href="{{ enquiry_url }}">Solicitar presupuesto</a>
