@@ -8,3 +8,15 @@ export function bill(d,tariffs){const days=n(d,'days',1,366),kwh=['p1','p2','p3'
 export function manualTariff(d){const e=n(d,"manualEnergy",0,5);return {name:"Oferta introducida por ti",provider:"Comparación manual",energy:[e,e,e],power:[n(d,"manualPower1",0,5),n(d,"manualPower2",0,5)],fee:n(d,"manualFee",0,1000),includes_taxes:!!d.taxes,url:"",conditions:"Precios introducidos por el usuario, sin verificación de vigencia por ROMILUZ. Revisa todos los conceptos e impuestos de la oferta."};}
 
 export function pricedSolar(d,p){let r=solar(d);if(!d.autoPrice||!p||r.panels<p.min||r.panels>p.max)return r;const v={...d};if(!v.cost)v.cost=(p.base+p.panel*r.panels)*(1+p.vat/100);if(!v.batteryCost)v.batteryCost=(p.batteryBase+p.batteryKWh*n(d,"battery",0,100,10.24))*(1+p.vat/100);return {...solar(v),priceReference:p.name};}
+
+export function chargerSpec(row, variant) {
+  if (row.slug === 'orbis-viaris-uni') {
+    if (!['7.4','22'].includes(variant)) throw new RangeError('Variante ORBIS');
+    return {kw: Number(variant), phases: variant === '7.4' ? 1 : 3};
+  }
+  if (row.slug === 'growatt-thor-11-22as') {
+    if (!['11','22'].includes(variant)) throw new RangeError('Variante THOR');
+    return {kw: Number(variant), phases: 3};
+  }
+  return row.spec;
+}

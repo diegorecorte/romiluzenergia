@@ -1,0 +1,103 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'web/smart-charge.css' %}">
+<section class="ev" id="simulador" aria-labelledby="ev-title" hidden>
+  <div class="ev-head">
+    <h2 id="ev-title">Recarga inteligente</h2>
+    <div class="ev-modes" role="group" aria-label="Modo de recarga">
+      <button type="button" data-mode="solar" aria-pressed="true">Solo excedentes</button>
+      <button type="button" data-mode="mixed" aria-pressed="false">Solar + red</button>
+    </div>
+  </div>
+  <div class="ev-display">
+    <div class="ev-flow">
+      <svg class="ev-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path data-flow="pv" d="M24 25 V43 H47 V50"/>
+        <path data-flow="grid" d="M76 25 V43 H53 V50"/>
+        <path data-flow="home" d="M47 50 V57 H24 V75"/>
+        <path data-flow="car" d="M53 50 V57 H76 V75"/>
+      </svg>
+      <i class="ev-arrow" data-flow="pv" aria-hidden="true"></i>
+      <i class="ev-arrow" data-flow="grid" aria-hidden="true"></i>
+      <i class="ev-arrow" data-flow="home" aria-hidden="true"></i>
+      <i class="ev-arrow" data-flow="car" aria-hidden="true"></i>
+      <div class="ev-node ev-pv">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="13" r="6"/><path d="M24 2v3M13 13h3M32 13h3M16 5l2 2m12 0 2-2M9 22h30l5 16H4zm7 16 2-16m14 16-2-16M7 30h34M24 38v6m-7 0h14"/>
+        </svg>
+        <div><span>Placas solares</span><strong data-value="pv"></strong></div>
+      </div>
+      <div class="ev-node ev-grid">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M14 44 24 3l10 41M9 15h30l-15-9zM5 26h38l-19-9ZM17 32l15 10m-1-10L16 42M9 15v4m30-4v4M5 26v4m38-4v4"/>
+        </svg>
+        <div><span data-direction="import">Compra a la red</span><span data-direction="export" hidden>Vertido a la red</span><span data-direction="idle" hidden>Red eléctrica</span><strong data-value="grid"></strong></div>
+      </div>
+      <div class="ev-node ev-home">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M3 23 24 5l21 18M9 18v24h30V18M20 42V27h8v15M31 11V6h6v10"/>
+        </svg>
+        <div><span>Vivienda</span><strong data-value="home"></strong></div>
+      </div>
+      <div class="ev-node ev-car">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <path d="m8 25 4-11h24l4 11 3 3v11H5V28l3-3h32M5 21h3m32 0h3M9 39v4h5v-4m20 0v4h5v-4M10 31h5m18 0h5M26 3l-5 5h6l-4 4"/>
+        </svg>
+        <div><span>Coche eléctrico</span><strong data-value="car"></strong></div>
+      </div>
+      <div class="ev-junction" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 1 4 14h7l-1 9 10-13h-7z"/></svg></div>
+    </div>
+    <div class="ev-sources">
+      <div><span>Del sol al coche</span><strong data-value="solarCar"></strong></div>
+      <div><span>De la red al coche</span><strong data-value="gridCar"></strong></div>
+    </div>
+    <div class="ev-bar" aria-hidden="true"><i></i><i></i></div>
+    <div class="ev-status" role="status">
+      <span data-state="sun">El sol cubre la casa y toda la carga del coche.</span>
+      <span data-state="mixed">La red completa la carga sin superar la potencia contratada.</span>
+      <span data-state="export">El coche ha alcanzado su límite de carga y el sobrante va a la red.</span>
+      <span data-state="waiting">Carga en pausa. El excedente solar no alcanza el mínimo de arranque.</span>
+      <span data-state="paused">Carga en pausa. Falta potencia libre para arrancar.</span>
+      <span data-state="limited">El límite de carga es inferior al mínimo de arranque.</span>
+      <span data-state="complete">El coche ya ha alcanzado el objetivo del 80 %.</span>
+      <span data-state="overload">La vivienda ya supera la potencia contratada. El coche se queda en pausa.</span>
+      <span data-state="incompatible">Este cargador necesita suministro trifásico. Revisa la selección.</span>
+      <span data-state="invalid">Revisa la potencia del coche, el límite y el cargador seleccionado.</span>
+    </div>
+  </div>
+  <div class="ev-controls">
+    <div class="ev-presets" role="group" aria-label="Situaciones de ejemplo">
+      <button type="button" data-scene="sunny">Sol</button>
+      <button type="button" data-scene="clouds">Nubes</button>
+      <button type="button" data-scene="night">Noche</button>
+      <button type="button" data-scene="peak">Consumo alto</button>
+    </div>
+    <label class="ev-slider" for="ev-pv"><span>Producción solar</span><output for="ev-pv"></output>
+      <input id="ev-pv" type="range" min="0" max="15" step="0.1" value="5.6"></label>
+    <label class="ev-slider" for="ev-home"><span>Consumo de casa sin el coche</span><output for="ev-home"></output>
+      <input id="ev-home" type="range" min="0" max="15" step="0.1" value="1.2"></label>
+    <label class="ev-slider" for="ev-contract"><span>Potencia contratada</span><output for="ev-contract"></output>
+      <input id="ev-contract" type="range" min="1" max="22" step="0.05" value="4.6"></label>
+    <p class="ev-mode-note" data-info="solar">Primero se alimenta la casa. El coche solo usa la energía solar que sobra.</p>
+    <p class="ev-mode-note" data-info="mixed">El coche aprovecha el sol y la potencia libre de la red. Si enciendes el horno, reduce la carga.</p>
+    <div class="ev-charger">
+      <strong data-charger></strong>
+      <div><span>Mínimo de arranque</span> <b data-value="minimum"></b> · <span>Límite de carga</span> <b data-value="limit"></b></div>
+      <a href="#datos-recarga">Ajustar coche y cargador ↓</a>
+    </div>
+  </div>
+  <div class="ev-battery">
+    <div>
+      <h3>Batería del coche</h3>
+      <label class="ev-slider" for="ev-capacity"><span>Capacidad útil</span><output for="ev-capacity"></output>
+        <input id="ev-capacity" type="range" min="10" max="120" step="1" value="60"></label>
+      <label class="ev-slider" for="ev-start"><span>Carga inicial</span><output for="ev-start"></output>
+        <input id="ev-start" type="range" min="0" max="100" step="1" value="30"></label>
+    </div>
+    <div class="ev-forecast">
+      <span>Tras una hora</span><strong data-value="afterHour"></strong>
+      <div class="ev-meter" aria-hidden="true"><i></i><i></i></div>
+      <span>Tiempo hasta el 80 %</span><strong data-value="time"></strong>
+    </div>
+  </div>
+  <p class="ev-disclaimer">Ejemplo con potencia constante, eficiencia del 90 % y un mínimo de 6 A por fase a 230 V. Se supone carga equilibrada y sin batería doméstica. El tiempo real depende del sol, del vehículo y de la instalación.</p>
+</section>

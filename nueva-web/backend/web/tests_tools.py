@@ -33,6 +33,16 @@ class ToolsTests(TestCase):
  def test_invalid_and_nonfinite_calculator_inputs(self):
   for value in [-1,0,float('nan'),float('inf')]:
    with self.assertRaises(ValueError):c.solar({'consumption':value,'yield':1700,'buy':.2})
+ def test_smart_charging_uses_configurator_and_languages(self):
+  for prefix,heading in [('', 'Recarga inteligente'),('/en','Smart charging'),('/fr','Recharge intelligente'),('/de','Intelligentes Laden'),('/pt','Carregamento inteligente')]:
+   response=self.client.get(prefix+'/herramientas/recarga')
+   self.assertContains(response,heading)
+   self.assertContains(response,'id="simulador"',count=1)
+   self.assertContains(response,'data-mode="solar"')
+   self.assertContains(response,'data-mode="mixed"')
+   self.assertContains(response,'web/smart-charge.mjs')
+   self.assertContains(response,'id="charger-options"',count=1)
+  self.assertNotContains(self.client.get('/herramientas/backup'),'web/smart-charge.mjs')
  def test_ev_phase_price_expiry_and_signed_contact(self):
   p=CatalogProduct.objects.get(slug='v2c-trydan-7-4');today=timezone.localdate()
   ChargerPricing.objects.create(product=p,equipment_eur=500,installation_eur=200,included_metres=5,extra_metre_eur=10,vat_percent=21,conditions='Ejemplo de prueba, no publicado en el sitio',verified_on=today,valid_until=today,active=True)

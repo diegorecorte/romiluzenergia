@@ -17,7 +17,7 @@ from .services import allowed_rate,notify
 from .tool_forms import FaultForm,InvoiceAIForm
 from . import tool_calculations as calc
 from .solar_resource import resource
-TOOLS=[('ahorro','Calculadora de ahorro solar','Compara producción, ahorro y amortización con y sin batería.'),('factura','Compara tu factura','Carga una factura, revisa los datos extraídos y consulta tarifas verificadas.'),('cubierta','Distribuye tus paneles','Dibuja un primer esquema según las dimensiones de una superficie.'),('recarga','Configura tu punto de recarga','Comprueba potencia, suministro y distancia al cuadro.'),('backup','Batería y cortes de luz','Calcula la autonomía orientativa de los consumos esenciales.')]
+TOOLS=[('ahorro','Calculadora de ahorro solar','Compara producción, ahorro y amortización con y sin batería.'),('factura','Compara tu factura','Carga una factura, revisa los datos extraídos y consulta tarifas verificadas.'),('cubierta','Distribuye tus paneles','Dibuja un primer esquema según las dimensiones de una superficie.'),('recarga','Configura tu punto de recarga','Simula cómo se reparte la energía entre tu casa y el coche. Prueba distintos consumos y decide cuándo usar la red.'),('backup','Batería y cortes de luz','Calcula la autonomía orientativa de los consumos esenciales.')]
 
 def current_tariffs():
     today=timezone.localdate();rows=ElectricityTariff.objects.filter(active=True,verified_on__lte=today,valid_until__gte=today)
