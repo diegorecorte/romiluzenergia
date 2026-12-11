@@ -94,3 +94,26 @@
 .language-picker a { display:block; padding:.55rem .7rem; color:#193b51; white-space:nowrap; }
 .language-picker a[aria-current] { background:#edf5ef; font-weight:bold; }
 @media(max-width:600px){.header-inner{gap:4px}.header .header-cta{min-width:0;padding:8px;font-size:.81rem}.header .logo{width:72px;height:70px}.header .language-picker{margin-left:0}.language-picker summary{padding:5px}}
+
+.site-footer { position:relative; background:#f4f8fa; color:#244253; border-top:1px solid #d5e0e5; }
+.footer-symbols { position:absolute; pointer-events:none; }
+.footer-shell { max-width:76rem; margin-inline:auto; }
+.footer-columns { display:grid; grid-template-columns:1fr 1.65fr 1.18fr 1fr; gap:clamp(1rem,3vw,3rem); align-items:start; }
+.footer-columns > * { min-width:0; }
+.footer-identity img { max-width:100%; width:8rem; height:auto; }
+.footer-identity p { display:flex; align-items:flex-start; gap:.55rem; margin:.6rem 0 0; font-size:.95rem; }
+.footer-group h2 { font-size:1.13rem; margin:.5rem 0 .75rem; color:#074d79; }
+.site-footer a { color:#214557; text-decoration:none; }
+.site-footer a:hover span, .site-footer a:focus-visible span { text-decoration:underline; }
+.site-footer a:focus-visible { outline:2px solid #086789; outline-offset:3px; border-radius:4px; }
+.footer-group a,.footer-legal a { display:flex; gap:.65rem; align-items:center; min-height:44px; width:fit-content; max-width:100%; line-height:1.35; }
+.footer-group a span { overflow-wrap:anywhere; }
+.site-footer .footer-icon,.site-footer .social-icon { display:block; flex:none; width:22px; height:22px; color:#075784; }
+.site-footer .instagram-icon { color:#ae2662; }
+.site-footer a[href*="wa.me"] .footer-icon { color:#147548; }
+.footer-bottom { margin-top:1.8rem; padding-top:.7rem; border-top:1px solid #cad9e1; display:flex; gap:.5rem 2rem; flex-wrap:wrap; align-items:center; justify-content:space-between; font-size:.9rem; }
+.footer-bottom p { margin:0; }
+.footer-legal { display:flex; flex-wrap:wrap; gap:.25rem 1rem; }
+.site-footer small { display:block; margin-top:.5rem; }
+@media(max-width:900px){.footer-columns{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem 2rem}}
+@media(max-width:540px){.footer-columns{grid-template-columns:minmax(0,1fr)}.footer-identity{display:flex;align-items:center;gap:1rem}.footer-identity img{width:5.5rem}.footer-identity p{margin:0}.footer-bottom{align-items:flex-start}}

@@ -1,0 +1,49 @@
+{% load static %}
+<footer class="site-footer">
+<svg class="footer-symbols" width="0" height="0" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs>
+  <symbol id="foot-phone" viewBox="0 0 24 24"><path d="M7.5 3.5 10 8l-2.2 2c1.4 3 3.2 4.8 6.2 6.2l2-2.2 4.5 2.5c.6.4.8.9.6 1.6l-.6 2c-.2.6-.7 1-1.4 1C10.7 21.1 2.9 13.3 2.9 4.9c0-.7.4-1.2 1-1.4l2-.6c.7-.2 1.2 0 1.6.6Z"/></symbol>
+  <symbol id="foot-email" viewBox="0 0 24 24"><path d="M3 5.5h18v13H3z M3.5 6l8.5 7 8.5-7"/></symbol>
+  <symbol id="foot-tools" viewBox="0 0 24 24"><path d="M5 2.5h14v19H5z M8 6.5h8 M8 11h1m4 0h2m-7 4h1m4 0h2"/></symbol>
+  <symbol id="foot-shop" viewBox="0 0 24 24"><path d="M3 10h18l-2-6H5z M4 10v10h16V10 M8 20v-6h5v6"/></symbol>
+  <symbol id="foot-blog" viewBox="0 0 24 24"><path d="M4 3.5h12l4 4V21H4z M15 4v5h5 M7.5 12h9m-9 4h7"/></symbol>
+  <symbol id="foot-house" viewBox="0 0 24 24"><path d="M2 11.5 12 3l10 8.5 M5 10v11h14V10 M13 9l-4 6h4l-2 4"/></symbol>
+  <symbol id="foot-faq" viewBox="0 0 24 24"><path d="M20 3.5H4a1.5 1.5 0 0 0-1.5 1.5v12A1.5 1.5 0 0 0 4 18.5h2v3l5-3h9a1.5 1.5 0 0 0 1.5-1.5V5A1.5 1.5 0 0 0 20 3.5Z M9.5 8.5a2.5 2.5 0 1 1 4.3 1.7L12 12v.6 M12 15h.01"/></symbol>
+  <symbol id="foot-pin" viewBox="0 0 24 24"><path d="M19 9c0 5-7 12-7 12S5 14 5 9a7 7 0 1 1 14 0Z M14.5 9a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z"/></symbol>
+  <symbol id="foot-legal" viewBox="0 0 24 24"><path d="M12 3v17m-5 1h10 M3 7l17-2 M6 7l-4 7h8z M18 6l-4 7h8z"/></symbol>
+  <symbol id="foot-privacy" viewBox="0 0 24 24"><path d="M12 2.5 20 6v5c0 5-4 8.5-8 11-4-2.5-8-6-8-11V6Z M8.5 12l2.5 2.5 4.5-5"/></symbol>
+  <symbol id="foot-cookies" viewBox="0 0 24 24"><path d="M21 12a6 6 0 0 1-6-5 4 4 0 0 1-4-4.5A9.5 9.5 0 1 0 21 12Z M7 11h.1m3 5h.1m5-2h.1"/></symbol>
+  <symbol id="foot-whatsapp" viewBox="0 0 32 32" aria-hidden="true" ><path stroke="none" fill="currentColor" d="M16 .8A15 15 0 0 0 3 23.3L.9 31l7.9-2.1A15 15 0 1 0 16 .8zm0 27.3c-2.4 0-4.7-.6-6.7-1.9l-.5-.3-4.7 1.2 1.3-4.6-.3-.5A12.3 12.3 0 1 1 16 28.1zm6.8-9.2c-.4-.2-2.2-1.1-2.6-1.2-.3-.1-.6-.2-.8.2l-1.2 1.4c-.2.2-.4.3-.8.1-1-.5-2-1.1-2.8-1.8-.7-.7-1.4-1.5-1.9-2.4-.2-.4 0-.6.2-.8l.6-.7.4-.6c.1-.2 0-.5 0-.7L12.7 10c-.3-.7-.6-.6-.8-.6h-.7c-.3 0-.7.1-1 .5-.9.8-1.4 2-1.4 3.2 0 1.9 1.4 3.7 1.6 4 .2.2 2.7 4.2 6.5 5.8.9.4 1.7.6 2.2.7.8.2 1.5.2 2.1.1.9-.1 2.2-.9 2.5-1.7.3-.8.3-1.5.2-1.6-.1-.2-.4-.3-.8-.5z"/></symbol>
+</defs></svg>
+<div class="footer-shell">
+  <div class="footer-columns">
+    <div class="footer-identity">
+      <a href="/"><img src="{% static 'assets/logo-transparente.webp' %}" width="150" height="147" loading="lazy" alt="ROMILUZ Energía Renovable"></a>
+      <p>{% include 'web/footer_icon.html' with icon='pin' only %}<span>Conil de la Frontera, Cádiz y provincia.</span></p>
+    </div>
+    <div class="footer-group"><h2>Contacto</h2>
+    <a href="tel:+34617919944">{% include 'web/footer_icon.html' with icon='phone' only %}<span>617 91 99 44</span></a>
+    <a href="mailto:romiluzenergiarenovable@gmail.com">{% include 'web/footer_icon.html' with icon='email' only %}<span>romiluzenergiarenovable@gmail.com</span></a>
+    <a href="https://wa.me/34617919944">{% include 'web/footer_icon.html' with icon='whatsapp' only %}<span>WhatsApp</span></a>
+    </div>
+    <div class="footer-group"><h2>Explora ROMILUZ</h2>
+    <a href="{% url 'tools-hub' %}">{% include 'web/footer_icon.html' with icon='tools' only %}<span>Herramientas</span></a>
+    <a href="{% url 'affiliate-shop' %}">{% include 'web/footer_icon.html' with icon='shop' only %}<span>Proveedores asociados</span></a>
+    <a href="{% url 'blog' %}">{% include 'web/footer_icon.html' with icon='blog' only %}<span>Blog y consejos</span></a>
+    <a href="{% url 'energy' %}">{% include 'web/footer_icon.html' with icon='house' only %}<span>Así funciona</span></a>
+    <a href="{% url 'faq' %}">{% include 'web/footer_icon.html' with icon='faq' only %}<span>Preguntas frecuentes</span></a>
+    </div>
+    {% if social_profiles %}<div class="footer-group"><h2>Redes y reseñas</h2>
+      {% for social in social_profiles %}<a href="{{ social.url }}" target="_blank" rel="noopener noreferrer">{% include 'web/social_icon.html' with network=social.network %}<span>{{ social.get_network_display }}</span></a>{% endfor %}
+    </div>{% endif %}
+  </div>
+  <div class="footer-bottom">
+    <p>© {% now 'Y' %} ROMILUZ Energía Renovable · <span>Todos los derechos reservados</span></p>
+    <div class="footer-legal">
+    <a href="{% url 'aviso-legal' %}">{% include 'web/footer_icon.html' with icon='legal' only %}<span>Aviso legal</span></a>
+    <a href="{% url 'politica-privacidad' %}">{% include 'web/footer_icon.html' with icon='privacy' only %}<span>Privacidad</span></a>
+    <a href="{% url 'politica-cookies' %}">{% include 'web/footer_icon.html' with icon='cookies' only %}<span>Cookies</span></a>
+    </div>
+  </div>
+  {% if not site_public %}<small>Versión de trabajo sin publicar.</small>{% endif %}
+</div>
+</footer>
