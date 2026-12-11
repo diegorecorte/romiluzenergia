@@ -1,8 +1,8 @@
 {% extends 'web/base.html' %}{% load static %}
 {% block description %}Conoce {{ product.brand.name }} {{ product.title }}: {{ product.capacity }}. Consulta el suministro del equipo o solicita un estudio con instalación a ROMILUZ en Cádiz.{% endblock %}
 {% block extra_head %}{% if product.has_trydan_viewer %}
-<link rel="stylesheet" href="{% static 'web/trydan.css' %}">
-<script type="module" src="{% static 'web/trydan.js' %}"></script>
+<link rel="stylesheet" href="{% static 'web/trydan.css' %}?v=2">
+<script type="module" src="{% static 'web/trydan.js' %}?v=2"></script>
 {% endif %}{% endblock %}
 {% block content %}<section class="product-detail wrap section"><a class="product-back" href="{% url 'catalog' %}?marca={{ product.brand.name|urlencode }}#catalog-products">← Volver a {{ product.brand.name }}</a><div class="product-detail-layout">{% if product.has_trydan_viewer %}
   {% include 'web/trydan_viewer.html' %}
