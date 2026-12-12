@@ -17,7 +17,7 @@ from .services import allowed_rate,notify
 from .tool_forms import FaultForm,InvoiceAIForm
 from . import tool_calculations as calc
 from .solar_resource import resource
-TOOLS=[('ahorro','Calculadora de ahorro solar','Compara producción, ahorro y amortización con y sin batería.'),('factura','Compara tu factura','Carga una factura, revisa los datos extraídos y consulta tarifas verificadas.'),('cubierta','Distribuye tus paneles','Dibuja un primer esquema según las dimensiones de una superficie.'),('recarga','Configura tu punto de recarga','Simula cómo se reparte la energía entre tu casa y el coche. Prueba distintos consumos y decide cuándo usar la red.'),('backup','Batería y cortes de luz','Calcula la autonomía orientativa de los consumos esenciales.')]
+TOOLS=[('ahorro','Calculadora de ahorro solar','Compara producción, ahorro y amortización con y sin batería.'),('factura','Compara tu factura','Carga una factura, revisa los datos extraídos y consulta tarifas verificadas.'),('cubierta','Distribuye tus paneles','Dibuja un primer esquema según las dimensiones de una superficie.'),('recarga','Configura tu punto de recarga','Simula cómo se reparte la energía entre tu casa y el coche. Prueba distintos consumos y decide cuándo usar la red.'),('backup','Batería y cortes de luz','Calcula qué batería podría cubrir tu consumo nocturno y cuánto durarían tus equipos durante un apagón.')]
 
 def current_tariffs():
     today=timezone.localdate();rows=ElectricityTariff.objects.filter(active=True,verified_on__lte=today,valid_until__gte=today)
@@ -42,12 +42,21 @@ def charging_config():
 
 def hub(request):return render(request,'web/tools_hub.html',{'tools':TOOLS,'title':'Herramientas para tu instalación'})
 
+def night_batteries():
+    # Nominal energy of one unit of each represented model, in Wh.
+    capacities = {'deye-se-g5-pro-b': 5120, 'dyness-powerbox-g3': 10240, 'deye-se-f16-max': 16000}
+    visible = CatalogProduct.objects.select_related('brand').filter(
+        visible=True, brand__visible=True, kind='battery', slug__in=capacities
+    ).in_bulk(field_name='slug')
+    return [(visible[slug], wh) for slug, wh in capacities.items() if slug in visible]
+
+
 def tool(request,key):
     chosen=next((x for x in TOOLS if x[0]==key),None)
     if not chosen:raise Http404
     path=Path(__file__).with_name('solar_resources.json');resources=json.loads(path.read_text()) if path.exists() else {}
     config={'key':key,'solarPricing':solar_pricing(),'resources':resources,'chargers':charging_config(),'tariffs':[],'api':reverse('tool-api',args=[key]),'contact':reverse('contact'),'staticPreview':False}
-    return render(request,'web/tool_page.html',{'title':chosen[1]+(' · Calculadora de tarifas' if key=='factura' else ''),'tool_key':key,'tool_title':chosen[1],'tool_description':chosen[2],'tool_config':config,'ai_ready':settings.AI_INVOICE_ENABLED and settings.UPLOADS_ENABLED and settings.PRIVACY_READY,'invoice_form':InvoiceAIForm()})
+    return render(request,'web/tool_page.html',{'title':chosen[1]+(' · Calculadora de tarifas' if key=='factura' else ''),'tool_key':key,'night_batteries':night_batteries() if key=='backup' else [],'tool_title':chosen[1],'tool_description':chosen[2],'tool_config':config,'ai_ready':settings.AI_INVOICE_ENABLED and settings.UPLOADS_ENABLED and settings.PRIVACY_READY,'invoice_form':InvoiceAIForm()})
 
 @require_GET
 def solar_resource(request):

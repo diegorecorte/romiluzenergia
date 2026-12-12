@@ -2,6 +2,9 @@
 {% if tool_key == 'recarga' %}
   {% include 'web/smart_charge.html' %}
   <h2 id="datos-recarga">Ajusta tu coche y tu cargador</h2>
+{% elif tool_key == 'backup' %}
+  {% if night_batteries %}{% include 'web/night_battery.html' %}{% endif %}
+  <h2 id="simular-apagon" tabindex="-1">¿Cuánto duraría la batería en un apagón?</h2>
 {% endif %}
 <div class="tool-layout"><form id="tool-form">{% csrf_token %}{% if tool_key == 'ahorro' %}
 <label>Localidad<select name="town"><option value="conil">Conil de la Frontera</option><option value="cadiz">Cádiz</option><option value="jerez">Jerez de la Frontera</option><option value="chiclana">Chiclana</option><option value="manual">Otra localidad / rendimiento manual</option></select></label><p id="resource-source" class="note"></p>

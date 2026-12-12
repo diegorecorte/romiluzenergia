@@ -33,6 +33,22 @@ class ToolsTests(TestCase):
  def test_invalid_and_nonfinite_calculator_inputs(self):
   for value in [-1,0,float('nan'),float('inf')]:
    with self.assertRaises(ValueError):c.solar({'consumption':value,'yield':1700,'buy':.2})
+ def test_night_battery_uses_visible_equipment_and_preserves_backup(self):
+  url='/herramientas/backup'
+  for prefix in ('','/en','/de','/fr','/pt'):
+   response=self.client.get(prefix+url)
+   self.assertContains(response,'id="bateria-nocturna"')
+   self.assertContains(response,'class="night-option"',count=3)
+   self.assertContains(response,'id="simular-apagon"')
+   self.assertContains(response,'name="inverter"')
+  CatalogProduct.objects.filter(slug='dyness-powerbox-g3').update(visible=False)
+  response=self.client.get(url)
+  self.assertNotContains(response,'data-wh="10240"')
+  self.assertContains(response,'class="night-option"',count=2)
+  CatalogProduct.objects.filter(kind='battery').update(visible=False)
+  response=self.client.get(url)
+  self.assertNotContains(response,'id="bateria-nocturna"')
+  self.assertContains(response,'name="inverter"')
  def test_smart_charging_uses_configurator_and_languages(self):
   for prefix,heading in [('', 'Recarga inteligente'),('/en','Smart charging'),('/fr','Recharge intelligente'),('/de','Intelligentes Laden'),('/pt','Carregamento inteligente')]:
    response=self.client.get(prefix+'/herramientas/recarga')

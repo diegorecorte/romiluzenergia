@@ -1,0 +1,85 @@
+{% load static %}
+{% get_static_prefix as static_root %}
+<link rel="stylesheet" href="{% static 'web/night-battery.css' %}">
+<section class="night" id="bateria-nocturna" aria-labelledby="night-title" hidden>
+  <div class="night-head">
+    <h2 id="night-title">¿Qué batería necesito por la noche?</h2>
+    <a href="#simular-apagon">Ir al simulador de apagones ↓</a>
+  </div>
+  <div class="night-layout">
+    <div class="night-controls">
+      <label for="night-consumption">Consumo de 20:00 a 08:00</label>
+      <div class="night-entry">
+        <input id="night-demand" type="range" min="0.1" max="30" step="0.01" value="6" aria-label="Consumo nocturno en kWh">
+        <input id="night-consumption" type="number" inputmode="decimal" min="0.1" max="30" step="0.01" value="6" required aria-describedby="night-note">
+        <b>kWh</b>
+      </div>
+      <p id="night-note">Usa el consumo de una noche típica de la app de tu distribuidora. Si ya tienes placas, consulta el consumo total de la vivienda.</p>
+      <p data-invalid role="alert" hidden>Introduce entre 0,1 y 30 kWh, con un máximo de dos decimales.</p>
+      <label class="night-slide" for="night-start"><span>Carga al anochecer</span><output for="night-start"></output>
+        <input id="night-start" type="range" min="50" max="100" step="5" value="100"></label>
+      <label class="night-slide" for="night-reserve"><span>Reserva mínima</span><output for="night-reserve"></output>
+        <input id="night-reserve" type="range" min="10" max="40" step="5" value="20"></label>
+      <label class="night-slide" for="night-efficiency"><span>Eficiencia de descarga</span><output for="night-efficiency"></output>
+        <input id="night-efficiency" type="range" min="80" max="100" step="1" value="90"></label>
+    </div>
+    <div class="night-sky" data-results>
+      <div class="night-top">
+        <div><span>Capacidad nominal mínima</span><strong data-minimum></strong></div>
+        <svg width="66" height="58" viewBox="0 0 66 58" aria-hidden="true">
+          <path fill="#ffe1a0" d="M37 5a23 23 0 1 0 22 33A26 26 0 0 1 37 5"/>
+          <path fill="#fff" d="M54 2l2 7 6 2-6 2-2 7-2-7-6-2 6-2zM5 8l1 4 4 1-4 1-1 4-1-4-4-1 4-1zM44 21l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/>
+        </svg>
+      </div>
+      <div class="night-recommend" aria-live="polite">
+        <span data-enough>La opción más pequeña que cubre la noche</span>
+        <strong data-recommend></strong>
+        <span data-larger hidden>Ninguna de estas baterías cubre la noche completa. Consulta una capacidad mayor.</span>
+      </div>
+      <div class="night-caption"><b data-selected></b><span><span>Al amanecer</span> <b data-dawn></b></span></div>
+      <div class="night-plot">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <defs><linearGradient id="night-fade" x2="0" y2="1"><stop stop-color="#50ebbd" stop-opacity=".45"/><stop offset="1" stop-color="#50ebbd" stop-opacity=".03"/></linearGradient></defs>
+          <path d="M25 0V100M50 0V100M75 0V100M0 50H100" stroke="#ffffff30" vector-effect="non-scaling-stroke"/>
+          <rect data-floor width="100" fill="#ecaf492b"/>
+          <path data-area fill="url(#night-fade)"/>
+          <path data-threshold stroke="#ffce74" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>
+          <path data-line stroke="#76f3cd" stroke-width="3" vector-effect="non-scaling-stroke"/>
+          <path data-empty stroke="#ffce74" stroke-width="3" vector-effect="non-scaling-stroke"/>
+        </svg>
+        <i data-dot></i>
+      </div>
+      <div class="night-ticks"><span>20:00</span><span>23:00</span><span>02:00</span><span>05:00</span><span>08:00</span></div>
+      <div class="night-caption"><span><span>Al anochecer</span> <b data-percent></b></span><span><span>Reserva</span> <b data-floor-label></b></span></div>
+    </div>
+  </div>
+  <div data-results>
+    <h3>Elige una batería para ver cómo se descarga</h3>
+    <div class="night-options" role="group" aria-label="Baterías para comparar">
+      {% for product, wh in night_batteries %}
+      <button type="button" class="night-option" data-wh="{{ wh|stringformat:'d' }}" aria-pressed="false">
+        <img src="{{ static_root }}assets/catalog/front/{{ product.viewer.asset }}.webp" width="70" height="90" alt="">
+        <span class="night-model">{{ product.brand.name }} · {{ product.title }}</span>
+        <strong data-capacity></strong>
+        <span class="night-bar"><i></i></span>
+        <span><span>Cubre</span> <b data-cover></b></span>
+        <span><span>De la red</span> <b data-grid></b></span>
+      </button>
+      {% endfor %}
+    </div>
+    <p class="night-report" role="status">
+      <strong data-name></strong> · <span data-full>Cubre toda la noche.</span>
+      <span data-short><span>Alcanza la reserva hacia las</span> <b data-clock></b>.</span>
+      <span>La batería aporta</span> <b data-delivered></b> <span>y la red aporta</span> <b data-missing></b>.
+    </p>
+    <div class="night-actions">
+      <a class="button" data-outage href="#simular-apagon">Probar esta batería en un apagón</a>
+      {% for product, wh in night_batteries %}
+        <a data-product="{{ wh|stringformat:'d' }}" href="{% url 'catalog-product' product.slug %}" hidden>Ver equipo en 3D</a>
+      {% endfor %}
+      <a data-night-chat href="https://wa.me/34617919944" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp</a>
+    </div>
+  </div>
+  <p class="night-assumptions">Ejemplo con consumo constante durante 12 horas y sin producción solar. La capacidad mínima tiene en cuenta la carga inicial, la reserva y las pérdidas. ROMILUZ debe comprobar la recarga diurna, la potencia y la compatibilidad del equipo.</p>
+</section>
+<script type="module" src="{% static 'web/night-battery.mjs' %}"></script>
