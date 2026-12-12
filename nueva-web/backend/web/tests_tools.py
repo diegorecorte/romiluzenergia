@@ -40,6 +40,8 @@ class ToolsTests(TestCase):
    self.assertContains(response,'id="simulador"',count=1)
    self.assertContains(response,'data-mode="solar"')
    self.assertContains(response,'data-mode="mixed"')
+   for control in ['data-try-icp','data-reduce','data-rearm','data-state="tripped"','data-state="ready"']:
+    self.assertContains(response,control)
    self.assertContains(response,'web/smart-charge.mjs')
    self.assertContains(response,'id="charger-options"',count=1)
   self.assertNotContains(self.client.get('/herramientas/backup'),'web/smart-charge.mjs')

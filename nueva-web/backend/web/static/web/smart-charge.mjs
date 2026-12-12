@@ -1,4 +1,4 @@
-import {chargingBalance} from './charging-balance.mjs';
+import {chargingBalance, createMeter} from './charging-balance.mjs?v=2';
 import {charge, chargerSpec} from './tools-model.mjs?v=2';
 
 const panel = document.querySelector('#simulador');
@@ -11,6 +11,24 @@ const scenes = {sunny:[5.6,1.2], clouds:[1.7,1.2], night:[0,.8], peak:[2,5.6]};
 const units = {pv:'kW',home:'kW',contract:'kW',capacity:'kWh',start:'%'};
 let mode = 'solar';
 const fields = form.elements;
+const meter = createMeter(render);
+
+function renderMeter(values, balance, result) {
+  const off = result.state === 'tripped' || result.state === 'ready';
+  const status = off ? 'off' : result.state === 'overload' ? 'warning' : 'online';
+  panel.dataset.meter = status;
+  for (const label of all('.ev-reading [data-meter]')) label.hidden = label.dataset.meter !== status;
+  find('[data-demand]').hidden = off;
+  find('[data-reconnect]').hidden = !off;
+  const excess = Math.round((balance.grid - values.contract) * 1000) / 1000;
+  find('[data-excess]').textContent = excess > 0 ? ' (+' + number.format(excess) + ' kW)' : '';
+  find('[data-import]').textContent = number.format(Math.max(0, balance.grid)) + ' kW';
+  find('[data-contract]').textContent = number.format(values.contract) + ' kW';
+  find('[data-try-icp]').hidden = status !== 'online';
+  find('[data-reduce]').hidden = status !== 'warning' && result.state !== 'tripped';
+  find('[data-rearm]').hidden = result.state !== 'ready';
+  return status !== 'online';
+}
 
 function render() {
   const values = {};
@@ -41,7 +59,9 @@ function render() {
     if (!result.compatible) issue = 'incompatible';
     limit = result.kw;
   }
-  const result = chargingBalance({...values, mode, limit, phases});
+  const balance = chargingBalance({...values, mode, limit, phases});
+  const result = meter.read(balance, values.contract, values.start);
+  const meterAlert = renderMeter(values, balance, result);
   const data = {...values, ...result, limit};
   for (const output of all('[data-value]')) {
     const key = output.dataset.value;
@@ -61,7 +81,7 @@ function render() {
     el.classList.toggle('active', data[key] !== 0);
     el.classList.toggle('back', key === 'grid' && result.grid < 0);
   }
-  for (const text of all('[data-state]')) text.hidden = text.dataset.state !== (issue || result.state);
+  for (const text of all('[data-state]')) text.hidden = text.dataset.state !== (meterAlert ? result.state : issue || result.state);
   const fraction = result.car ? result.solarCar / result.car : 0;
   find('.ev-bar i:first-child').style.width = 100 * fraction + '%';
   find('.ev-bar i:last-child').style.width = result.car ? 100 * (1-fraction) + '%' : '0%';
@@ -85,6 +105,25 @@ for (const button of all('[data-scene]')) button.addEventListener('click', () =>
   find('#ev-pv').value = pv;
   find('#ev-home').value = home;
   updateEnergy();
+});
+find('[data-try-icp]').addEventListener('click', () => {
+  find('#ev-pv').value = 0;
+  find('#ev-home').value = 3;
+  find('#ev-contract').value = 2.4;
+  render();
+  find('[data-reduce]').focus({preventScroll:true});
+});
+find('[data-reduce]').addEventListener('click', () => {
+  // Drop the example household load without increasing the contract.
+  find('#ev-home').value = .8;
+  render();
+  const next = find('[data-rearm]').hidden ? '[data-try-icp]' : '[data-rearm]';
+  find(next).focus({preventScroll:true});
+});
+find('[data-rearm]').addEventListener('click', () => {
+  meter.reset();
+  render();
+  find('[data-try-icp]').focus({preventScroll:true});
 });
 panel.addEventListener('input', updateEnergy);
 form.addEventListener('input', event => {

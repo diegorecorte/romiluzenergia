@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {chargingBalance} from '../web/static/web/charging-balance.mjs';
+import {chargingBalance, createMeter} from '../web/static/web/charging-balance.mjs';
 import {chargerSpec} from '../web/static/web/tools-model.mjs';
 
 const calc = partial => chargingBalance({
@@ -63,4 +63,47 @@ test('Se respetan las variantes comerciales y se rechazan datos inválidos', () 
   for (const invalid of [{pv:-1},{home:NaN},{limit:Infinity},{capacity:0},{phases:2},{start:101}]) {
     assert.throws(()=>calc(invalid),RangeError);
   }
+});
+
+test('El ICP corta tras un exceso sostenido y exige reducir la demanda y rearmar', t => {
+  t.mock.timers.enable({apis:['setTimeout']});
+  let trips = 0;
+  const meter = createMeter(() => trips++);
+  const read = (home, pv=0) => meter.read(calc({home, pv, contract:2.4, mode:'mixed'}), 2.4, 30);
+  assert.equal(read(3).grid,3);
+  t.mock.timers.tick(2000);
+  assert.equal(read(3).state,'overload');
+  t.mock.timers.tick(999);
+  assert.equal(trips,0);
+  t.mock.timers.tick(1);
+  assert.equal(trips,1);
+  meter.reset();
+  assert.equal(read(3).state,'tripped');
+  const off = read(1,6);
+  assert.equal(off.state,'ready');
+  for (const key of ['grid','home','pv','car','solarCar','gridCar']) assert.equal(off[key],0);
+  assert.equal(off.afterHour,30);
+  assert.equal(off.minutes,null);
+  assert.equal(read(3).state,'tripped');
+  assert.equal(read(2.4).state,'ready');
+  meter.reset();
+  assert.equal(read(2.4).grid,2.4);
+  assert.equal(read(.8).car,1.6);
+  assert.equal(read(.8).grid,2.4);
+});
+
+test('El consumo puntual, la potencia cubierta por el sol y el vertido no disparan el ICP', t => {
+  t.mock.timers.enable({apis:['setTimeout']});
+  const meter = createMeter(() => assert.fail('Corte inesperado'));
+  const read = pv => meter.read(calc({pv, home:3, contract:2.4}),2.4,30);
+  assert.equal(read(0).state,'overload');
+  t.mock.timers.tick(2900);
+  assert.equal(read(.6).grid,2.4);
+  t.mock.timers.tick(5000);
+  assert.equal(read(15).grid,-4.6);
+  t.mock.timers.tick(5000);
+  assert.equal(read(0).state,'overload');
+  t.mock.timers.tick(2000);
+  assert.equal(read(1).grid,2);
+  t.mock.timers.tick(5000);
 });

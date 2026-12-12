@@ -28,3 +28,37 @@ export function chargingBalance({pv, home, contract, mode, limit, phases, capaci
     gridCar: (carW - fromSolar)/1000, minimum: minimum/1000, minutes,
     afterHour: Math.max(start, Math.min(80, start + carW * .09 / capacity))};
 }
+
+// Illustrative delay only. A real meter uses its own power/time curve.
+// Keep the requested balance separate from the flow while disconnected.
+export function createMeter(onTrip) {
+  let timer = null;
+  let tripped = false;
+  let overload = false;
+  function cancel() {
+    clearTimeout(timer);
+    timer = null;
+  }
+  return {
+    read(balance, contract, start) {
+      // Only imported power counts. Exported surplus cannot trip the ICP.
+      overload = Math.round(balance.grid * 1000) > Math.round(contract * 1000);
+      if (!overload) cancel();
+      else if (!tripped && timer === null) {
+        timer = setTimeout(() => {
+          timer = null;
+          tripped = true;
+          onTrip();
+        }, 3000);
+      }
+      if (!tripped) return balance;
+      // Grid-tied PV without backup also stops feeding the home.
+      return {...balance, state: overload ? 'tripped' : 'ready',
+        pv: 0, home: 0, grid: 0, car: 0, solarCar: 0, gridCar: 0,
+        minutes: start >= 80 ? 0 : null, afterHour: start};
+    },
+    reset() {
+      if (!overload) tripped = false;
+    },
+  };
+}

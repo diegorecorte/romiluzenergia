@@ -1,5 +1,5 @@
 {% load static %}
-<link rel="stylesheet" href="{% static 'web/smart-charge.css' %}">
+<link rel="stylesheet" href="{% static 'web/smart-charge.css' %}?v=2">
 <section class="ev" id="simulador" aria-labelledby="ev-title" hidden>
   <div class="ev-head">
     <h2 id="ev-title">Recarga inteligente</h2>
@@ -46,6 +46,31 @@
       </div>
       <div class="ev-junction" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 1 4 14h7l-1 9 10-13h-7z"/></svg></div>
     </div>
+    <div class="ev-icp">
+      <svg viewBox="0 0 48 60" width="40" height="50" aria-hidden="true">
+        <rect x="2" y="2" width="44" height="56" rx="6" fill="white" stroke="#90a6b6" stroke-width="2"/>
+        <rect x="8" y="9" width="32" height="15" rx="2" fill="#d6e5dd"/>
+        <path d="M12 13h4v7h-4zM22 13h4v7h-4zM32 13h4v7h-4z" fill="none" stroke="#344d46" stroke-width="1.5"/>
+        <circle cx="36" cy="31" r="3" fill="currentColor"/>
+        <path d="M9 31h15m-15 4h11" stroke="#90a6b6" stroke-width="1.5"/>
+        <path d="M2 40h44" stroke="#90a6b6"/>
+        <g fill="currentColor">
+          <circle cx="12" cy="49" r="3"/><circle cx="36" cy="49" r="3"/>
+          <path class="ev-contact" d="M12 49h24" stroke="currentColor" stroke-width="3"/>
+        </g>
+      </svg>
+      <div class="ev-reading">
+        <strong>ICP del contador</strong>
+        <span data-meter="online">Conectado</span>
+        <span data-meter="warning" hidden>Exceso de potencia</span>
+        <span data-meter="off" hidden>ICP disparado</span>
+        <div><span data-demand>Demanda de red</span><span data-reconnect hidden>Al rearmar</span> <b data-import></b> / <b data-contract></b><b data-excess></b></div>
+      </div>
+      <button type="button" data-try-icp>Probar ICP</button>
+      <button type="button" data-reduce hidden>Bajar consumo</button>
+      <button type="button" data-rearm hidden>Rearmar ICP</button>
+      <div class="ev-countdown" aria-hidden="true"></div>
+    </div>
     <div class="ev-sources">
       <div><span>Del sol al coche</span><strong data-value="solarCar"></strong></div>
       <div><span>De la red al coche</span><strong data-value="gridCar"></strong></div>
@@ -59,7 +84,9 @@
       <span data-state="paused">Carga en pausa. Falta potencia libre para arrancar.</span>
       <span data-state="limited">El límite de carga es inferior al mínimo de arranque.</span>
       <span data-state="complete">El coche ya ha alcanzado el objetivo del 80 %.</span>
-      <span data-state="overload">La vivienda ya supera la potencia contratada. El coche se queda en pausa.</span>
+      <span data-state="overload">Coche en pausa. Si continúa el exceso, el ICP saltará en 3 segundos simulados.</span>
+      <span data-state="tripped">Corte de suministro. Baja el consumo para poder rearmar el ICP.</span>
+      <span data-state="ready">La demanda vuelve a estar dentro del límite. Pulsa «Rearmar ICP» para recuperar el suministro.</span>
       <span data-state="incompatible">Este cargador necesita suministro trifásico. Revisa la selección.</span>
       <span data-state="invalid">Revisa la potencia del coche, el límite y el cargador seleccionado.</span>
     </div>
@@ -99,5 +126,6 @@
       <span>Tiempo hasta el 80 %</span><strong data-value="time"></strong>
     </div>
   </div>
+  <p class="ev-disclaimer">Simulación acelerada del interruptor de control de potencia (ICP). El corte se muestra tras 3 segundos de exceso. En un contador real el tiempo depende de cuánto se supere la potencia contratada y durante cuánto tiempo.</p>
   <p class="ev-disclaimer">Ejemplo con potencia constante, eficiencia del 90 % y un mínimo de 6 A por fase a 230 V. Se supone carga equilibrada y sin batería doméstica. El tiempo real depende del sol, del vehículo y de la instalación.</p>
 </section>

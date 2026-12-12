@@ -163,3 +163,53 @@
   .ev-node strong {margin-top: 1px}
   .ev-node strong {font-size: 17px}
 }
+.ev-icp {
+  --signal: #176844;
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  overflow: hidden;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-top: 6px;
+  border: 1px solid var(--line);
+  background: white;
+  font-size: 14px;
+}
+.ev-icp svg, .ev-reading [data-meter] {color: var(--signal)}
+.ev-reading {flex: 1 1 160px; line-height: 1.45}
+.ev-reading strong {display: block; font-size: 15px}
+.ev-reading [data-meter] {font-weight: 700}
+.ev-icp button {flex: 1 1 auto; font-size: 14px}
+.ev-icp [data-rearm] {background: var(--car); color: white}
+.ev-icp [data-rearm]:hover {background: #176844}
+.ev[data-meter=warning] .ev-icp {--signal: #9c5000; background: #fff7e6; border-color: #e9b55a}
+.ev[data-meter=warning] .ev-countdown {
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: #d97706;
+  transform-origin: left;
+  animation: ev-trip 3s linear;
+}
+@keyframes ev-trip {from {transform: scaleX(0)} to {transform: scaleX(1)}}
+.ev-contact {transform-origin: 12px 49px; transition: transform .24s}
+.ev[data-meter=off] .ev-contact {transform: rotate(-20deg)}
+.ev[data-meter=off] .ev-icp {--signal: #b12014; background: #fff2ef; border-color: #eaac9f}
+.ev[data-meter=off] .ev-junction {background: #982c20}
+.ev[data-meter=off] .ev-node {--flow: #536978; background: #e4ecf1}
+.ev[data-meter=off] .ev-grid {--flow: #ad3023; border-color: #eaac9f}
+.ev[data-meter=off] .ev-status {color: #8d291b}
+.ev[data-meter=off] .ev-sources, .ev[data-meter=off] .ev-bar {display: none}
+@media (max-width: 490px) {
+  .ev-icp {padding: 8px; gap: 6px; font-size: 13px}
+  .ev-icp button {padding-inline: 8px}
+  .ev-icp svg {width: 30px}
+}
+@media (prefers-reduced-motion: reduce) {
+  .ev[data-meter=warning] .ev-countdown {animation: none}
+  .ev-contact {transition: none}
+}
+.ev-reading [data-excess] {color: var(--signal)}
