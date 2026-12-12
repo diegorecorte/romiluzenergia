@@ -1,5 +1,9 @@
 # Estado de requisitos ROMILUZ
 
+## 12/12/2026 · Pendiente para más adelante
+
+**Electrodomésticos interactivos en el simulador de baterías.** Ampliar los consumos que ya se pueden seleccionar durante un apagón. Al encender o apagar el aire acondicionado, el horno, la depuradora de la piscina o la lavadora, mostrar cómo cambian la potencia demandada y la autonomía estimada. Queda aplazado sin fecha.
+
 ## 09/12/2026 · Web en cinco idiomas
 
 El selector de la cabecera permite recorrer las páginas en español, inglés, alemán, francés y portugués y cambiar a la misma sección en otro idioma. Los cuatro catálogos de traducción se guardan en el repositorio. La revisión de textos legales, técnicos y comerciales en contexto queda pendiente antes del lanzamiento público. Esta entrega sustituye la planificación de idiomas del 24/11.
