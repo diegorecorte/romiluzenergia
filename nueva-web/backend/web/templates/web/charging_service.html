@@ -1,0 +1,70 @@
+{% extends 'web/base.html' %}{% load static %}
+{% block title %}{{ service.title }}{% endblock %}
+{% block description %}{{ service.summary }}{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'web/tools.css' %}">
+<link rel="stylesheet" href="{% static 'web/charging-service.css' %}">
+{% endblock %}
+{% block content %}
+<div class="charge-hub wrap">
+  <header class="charge-cover">
+    <img src="{% static 'assets/slide-recarga.webp' %}" alt="" fetchpriority="high">
+    <div>
+      <p class="eyebrow">ROMILUZ · CONIL DE LA FRONTERA · CÁDIZ</p>
+      <h1>Puntos de recarga</h1>
+      <p>{{ service.summary }}</p>
+      <div class="charge-links"><a class="button" href="#simulador">Simular la recarga</a><a href="#presupuesto">Pedir presupuesto</a></div>
+    </div>
+  </header>
+  <nav class="charge-nav" aria-label="Puntos de recarga">
+    <a href="#descripcion" aria-current="location">Descripción</a>
+    {% if chargers %}<a href="#simulador">Simulador</a><a href="#cargadores">Cargadores</a><a href="#vista-3d">Ver en 3D</a>{% endif %}
+    <a href="#presupuesto">Presupuesto</a>
+  </nav>
+  <section id="descripcion">
+    <h2>¿Dónde quieres cargar el coche?</h2>
+    <div class="charge-sites">
+      <button type="button" data-site="house" aria-pressed="true">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 15 16 3l14 12M6 12v16h20V12M13 28V18h6v10"/></svg>
+        <strong>Vivienda</strong><span>Ajusta la carga al consumo de casa y aprovecha los excedentes de tus placas.</span>
+      </button>
+      <button type="button" data-site="community" aria-pressed="false">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 28V10L16 4l13 6v18M8 28V14h16v14M8 19h16M8 24h16"/></svg>
+        <strong>Garaje comunitario</strong><span>Estudiamos el recorrido desde el contador hasta tu plaza y la comunicación a la comunidad.</span>
+      </button>
+      <button type="button" data-site="business" aria-pressed="false">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 28h28M5 28V4h14v24M19 13h8v15M10 10h4M10 16h4M10 22h4"/></svg>
+        <strong>Empresa</strong><span>Planificamos las plazas para flotas, empleados o clientes y el reparto de potencia entre vehículos.</span>
+      </button>
+    </div>
+  </section>
+  {% if chargers %}
+  <div class="tool-page" id="romiluz-tool">
+    {% include 'web/smart_charge.html' %}
+    <a class="house-link" href="{% url 'energy' %}?equipo=car">Ver cómo cargar el coche con energía solar</a>
+    {% include 'web/charging_brands.html' %}
+    <section id="presupuesto">
+      <h2 id="datos-recarga">Configura tu punto de recarga</h2>
+      <p>Al elegir el lugar y el cargador se actualiza este formulario. Revisa los datos antes de solicitar tu presupuesto.</p>
+      {% include 'web/tool_form.html' %}
+    </section>
+  </div>
+  {{ tool_config|json_script:'tool-config' }}
+  <script type="module" src="{% static 'web/tools-client.mjs' %}?v=3"></script>
+  <script type="module" src="{% static 'web/smart-charge.mjs' %}?v=2"></script>
+  <script type="module" src="{% static 'web/charging-service.mjs' %}"></script>
+  {% else %}<section id="presupuesto">{{ service.body|linebreaks }}</section>{% endif %}
+  <section class="charge-info">
+    <details><summary>Calcular la cuota de financiación</summary>{% include 'web/finance_calculator.html' %}</details>
+    {% if chargers %}<details><summary>Cómo instalamos tu punto de recarga</summary>{{ service.body|linebreaks }}</details>{% endif %}
+    {% for faq in service.faqs.all %}<details><summary>{{ faq.question }}</summary>{{ faq.answer|linebreaks }}</details>{% endfor %}
+    {% if related_guides %}<details><summary>Guías para tu instalación</summary>{% for guide in related_guides %}<p><a href="{% url 'article' guide.slug %}">{{ guide.title }}</a></p>{% endfor %}</details>{% endif %}
+    {% for project in projects %}<p><a href="{% url 'project' project.slug %}">{{ project.title }}</a> · {{ project.municipality }}</p>{% empty %}<a href="{% url 'projects' %}">Ver proyectos</a>{% endfor %}
+  </section>
+</div>
+{% endblock %}
+{% block final_cta %}
+<section class="final-cta"><h2>¿Prefieres que te asesoremos?</h2>
+  <a class="button" href="{% url 'contact' %}?servicio=Electricidad%20y%20punto%20de%20recarga&amp;necesidad=Punto%20de%20recarga">Solicitar presupuesto de recarga</a>
+</section>
+{% endblock %}

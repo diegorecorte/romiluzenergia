@@ -1,0 +1,34 @@
+<div class="service-shortcuts service-options">
+  {% if area == 'autoconsumo-solar' %}
+    <a href="{% url 'catalog' %}?tipo=panel#catalog-products">Paneles solares</a>
+    <a href="{% url 'catalog' %}?tipo=inverter#catalog-products">Inversores</a>
+    <a href="{% url 'tool' 'ahorro' %}">Calcular ahorro solar</a>
+    <a href="{% url 'tool' 'cubierta' %}">Simular colocación de paneles</a>
+    <a href="{% url 'installation-example' %}">Ver en 3D</a>
+  {% elif area == 'aisladas-baterias' %}
+    <a href="{% url 'catalog' %}?tipo=panel#catalog-products">Paneles solares</a>
+    <a href="{% url 'catalog' %}?tipo=inverter#catalog-products">Inversores</a>
+    <a href="{% url 'tool' 'backup' %}">Simular batería y backup</a>
+  {% elif area == 'camper-autocaravanas' %}
+    <a href="{% url 'catalog' %}?tipo=dccharger#catalog-products">Cargadores DC-DC</a>
+    <a href="{% url 'catalog' %}?tipo=controller#catalog-products">Reguladores</a>
+    <a href="{% url 'catalog' %}?tipo=distribution#catalog-products">Distribución de baterías</a>
+  {% elif area == 'instalaciones-electricas' %}
+    <a href="#domotica">Domótica y automatización</a>
+    <a href="{% url 'service' 'puntos-de-recarga' %}">Puntos de recarga</a>
+    <a href="{% url 'fault' %}">Mantenimiento y averías</a>
+  {% elif area == 'backup' %}
+    <a href="#simular-apagon">Simular un apagón</a>
+    <a href="{% url 'catalog' %}?tipo=battery#catalog-products">Baterías</a>
+    <a href="{% url 'installation-example-y' %}">Ver en 3D</a>
+    <a href="{% url 'contact' %}?servicio=Solar%2C%20bater%C3%ADas%20y%20e%C3%B3lica&amp;necesidad=Bater%C3%ADa">Pedir presupuesto</a>
+  {% elif area == 'domotica' %}
+    <a href="#domotics-demo">Simulador</a>
+    <a href="#domotics-apps">Apps y equipos</a>
+    <a href="{% url 'contact' %}?servicio=Electricidad%20y%20punto%20de%20recarga&amp;necesidad=Dom%C3%B3tica%2Fseguridad">Pedir presupuesto</a>
+  {% elif area == 'fault' %}
+    <a href="#fault-form">Diagnóstico y mantenimiento</a>
+    <a href="tel:+34617919944">617 91 99 44</a>
+    <a href="https://wa.me/34617919944">WhatsApp</a>
+  {% endif %}
+</div>

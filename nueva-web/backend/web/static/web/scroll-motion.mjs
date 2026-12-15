@@ -18,6 +18,7 @@ export function initScrollStory(root) {
   stage('.stats .features > article', 'alternate', 55);
   stage('.section-heading > *', 'up', 55);
   stage('.services > .service', 'alternate', 65, 3);
+  stage('.home-services .service-links > a', 'up', 45, 4);
   stage('.tools-hub > .eyebrow, .tools-hub > h2', 'up', 55);
   stage('.tools-grid > .tool-tile', 'alternate', 55);
   stage('.energy-teaser > img', 'left');

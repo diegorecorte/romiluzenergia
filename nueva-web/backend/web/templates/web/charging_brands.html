@@ -1,1 +1,45 @@
-<section class="wrap section" aria-labelledby="charging-brands-title"><p class="eyebrow">CARGADORES CON LOS QUE TRABAJAMOS</p><h2 id="charging-brands-title">El punto de recarga adecuado para tu coche</h2><p>V2C Trydan y Trydan Pro de 7,4 o 22 kW, ORBIS VIARIS y Growatt THOR. Elegimos la potencia y la versión según tu coche, la instalación eléctrica y tus hábitos de carga.</p><ul class="brand-list">{% for brand in charging_brands %}<li><a href="{% url 'catalog' %}?marca={{ brand.name|urlencode }}&amp;tipo=evcharger#catalog-products">{% include 'web/brand_mark.html' %}</a></li>{% endfor %}</ul><p>La potencia que admite el vehículo y el suministro monofásico o trifásico determinan la carga disponible. También estudiamos el control de potencia y la integración con placas solares cuando los equipos son compatibles.</p><a class="button" href="{% url 'catalog' %}?tipo=evcharger#catalog-products">Ver puntos de recarga y potencias</a><p><a class="button" href="{% url 'tool' 'recarga' %}">Simular la recarga inteligente</a></p></section>
+{% load static %}{% get_static_prefix as static_root %}
+<section id="cargadores">
+  <h2>Elige tu cargador</h2>
+  <p>Selecciona un modelo para verlo en 3D y probarlo en el simulador.</p>
+  <div class="charger-grid">
+    {% for product in chargers %}
+    <button type="button" data-charger="{{ product.slug }}" data-asset="{{ product.viewer.asset }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">
+      <img src="{{ static_root }}assets/catalog/front/{{ product.viewer.asset }}.webp" loading="lazy" alt="">
+      <span><small>{{ product.brand.name }}</small><strong>{{ product.title }}</strong></span>
+    </button>
+    {% endfor %}
+  </div>
+  <a href="{% url 'catalog' %}?tipo=evcharger#catalog-products">Ver puntos de recarga y potencias</a>
+</section>
+<section id="vista-3d">
+  {% with first=chargers.0 %}
+  <div class="charger-stage">
+    <img data-fallback src="{{ static_root }}assets/catalog/front/{{ first.viewer.asset }}.webp" loading="lazy" alt="{{ first }}">
+    <model-viewer src="{{ static_root }}assets/catalog/{{ first.viewer.asset }}.glb?v=2"
+        ios-src="{{ static_root }}assets/catalog/{{ first.viewer.asset }}.usdz?v=2"
+        alt="{{ first }} · 3D" camera-controls touch-action="pan-y" camera-orbit="0deg 90deg 97%"
+        disable-pan interaction-prompt="none" shadow-intensity="0.7" exposure="1.1"
+        ar ar-placement="wall" ar-scale="fixed" ar-modes="webxr quick-look">
+      <button type="button" slot="ar-button" class="button">Ver en mi pared</button>
+    </model-viewer>
+  </div>
+  {% endwith %}
+  <div>
+    <select aria-label="Cargador" data-model-select>{% for product in chargers %}<option value="{{ product.slug }}">{{ product }}</option>{% endfor %}</select>
+    <div aria-live="polite">
+    {% for product in chargers %}
+      <div data-description="{{ product.slug }}" {% if not forloop.first %}hidden{% endif %}>
+        <h2>{{ product }}</h2><p>{{ product.capacity }}</p>
+        <div class="charge-links">
+          <a href="{% url 'catalog-product' product.slug %}#foto">Probar en mi foto</a>
+          <a href="{% url 'catalog-product' product.slug %}#medidas">Comprobar medidas</a>
+        </div>
+      </div>
+    {% endfor %}
+    </div>
+    <p data-viewer-hint>Gira el cargador con el dedo o el ratón. El modelo 3D es orientativo.</p>
+    <p data-viewer-error hidden>Vista frontal del cargador. El visor 3D no está disponible en este dispositivo.</p>
+    <div class="charge-links"><a class="button" href="#presupuesto">Pedir presupuesto</a><a href="#simulador">Simular la recarga</a></div>
+  </div>
+</section>

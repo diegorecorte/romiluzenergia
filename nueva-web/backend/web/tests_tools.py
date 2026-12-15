@@ -61,12 +61,42 @@ class ToolsTests(TestCase):
    self.assertContains(response,'web/smart-charge.mjs')
    self.assertContains(response,'id="charger-options"',count=1)
   self.assertNotContains(self.client.get('/herramientas/backup'),'web/smart-charge.mjs')
+ def test_charging_page_combines_public_models_and_one_configuration(self):
+  for prefix in ('','/en','/fr','/de','/pt'):
+   response=self.client.get(prefix+'/puntos-de-recarga')
+   for section in ['descripcion','simulador','cargadores','vista-3d','presupuesto']:
+    self.assertContains(response,f'id="{section}"',count=1)
+    self.assertContains(response,f'href="#{section}"')
+   for control in ['tool-form','charger-options','finance-form','tool-config']:
+    self.assertContains(response,f'id="{control}"',count=1)
+   self.assertContains(response,'data-site="',count=3)
+   self.assertContains(response,'data-charger="',count=7)
+   self.assertContains(response,'data-try-icp')
+   self.assertContains(response,'v2c-trydan-pro-22#foto')
+   self.assertContains(response,'orbis-viaris-uni#medidas')
+  CatalogProduct.objects.filter(kind='evcharger',brand__name='V2C').update(visible=False)
+  response=self.client.get('/puntos-de-recarga')
+  self.assertNotContains(response,'v2c-trydan-22')
+  self.assertContains(response,'data-charger="',count=3)
+  CatalogProduct.objects.filter(kind='evcharger').update(visible=False)
+  response=self.client.get('/puntos-de-recarga')
+  self.assertNotContains(response,'<model-viewer')
+  self.assertContains(response,'Solicitar presupuesto de recarga')
+ def test_services_have_direct_paths_and_contact(self):
+  home=self.client.get('/')
+  self.assertContains(home,'class="service-links"',count=2)
+  self.assertContains(home,'href="/puntos-de-recarga"',count=3)
+  for page,need in [('autoconsumo-solar','Nueva instalación solar'),('aisladas-baterias','Instalación aislada'),('instalaciones-electricas','Trabajo eléctrico')]:
+   response=self.client.get('/'+page)
+   form=self.client.get(response.context['service_contact']).context['form']
+   self.assertEqual(form.initial['necesidad'],need)
  def test_ev_phase_price_expiry_and_signed_contact(self):
   p=CatalogProduct.objects.get(slug='v2c-trydan-7-4');today=timezone.localdate()
   ChargerPricing.objects.create(product=p,equipment_eur=500,installation_eur=200,included_metres=5,extra_metre_eur=10,vat_percent=21,conditions='Ejemplo de prueba, no publicado en el sitio',verified_on=today,valid_until=today,active=True)
-  d={'product':p.slug,'onboard':7.4,'available':7.4,'metres':10,'supply':'single'}
+  d={'product':p.slug,'onboard':7.4,'available':7.4,'metres':10,'supply':'single','site':'community'}
   response=self.client.post('/api/herramientas/recarga',data=json.dumps(d),content_type='application/json');self.assertEqual(response.status_code,200)
   self.assertEqual(response.json()['result']['estimate'],907.5)
+  self.assertEqual(response.json()['result']['location'],'Garaje comunitario')
   form=self.client.get(response.json()['contactUrl']).context['form'];self.assertEqual(form.initial['necesidad'],'Punto de recarga');self.assertIn('907.5',form.initial['comentario'])
   self.assertNotIn('comentario',self.client.get('/contacto?estudio=invalid').context['form'].initial)
   d['product']='v2c-trydan-22';self.assertFalse(self.client.post('/api/herramientas/recarga',data=json.dumps(d),content_type='application/json').json()['result']['compatible'])

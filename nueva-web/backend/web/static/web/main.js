@@ -120,3 +120,28 @@ if (document.querySelector('#energy-experience')) {
     if (notice) notice.textContent = 'No se ha podido cargar la vista 3D. Recarga la página o consulta la explicación del funcionamiento que aparece debajo.';
   });
 }
+
+// El menú no debe tapar la página después de navegar o salir del encabezado.
+const dropdowns = [...nav.querySelectorAll('details')];
+for (const panel of dropdowns) panel.addEventListener('toggle', () => {
+  if (panel.open) for (const other of dropdowns) if (other !== panel) other.open = false;
+});
+function dismissNavigation() {
+  dropdowns.forEach(panel => { panel.open = false; });
+  nav.classList.remove('open');
+  menu.setAttribute('aria-expanded', 'false');
+}
+document.addEventListener('click', event => {
+  if (!nav.contains(event.target) && !menu.contains(event.target)) dismissNavigation();
+});
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  const expanded = dropdowns.find(panel => panel.open);
+  if (expanded) {
+    expanded.open = false;
+    expanded.querySelector('summary').focus();
+  } else if (nav.classList.contains('open')) {
+    dismissNavigation();
+    menu.focus();
+  }
+});

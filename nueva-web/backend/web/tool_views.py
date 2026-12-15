@@ -51,11 +51,14 @@ def night_batteries():
     return [(visible[slug], wh) for slug, wh in capacities.items() if slug in visible]
 
 
+def tool_config(key):
+    path=Path(__file__).with_name('solar_resources.json');resources=json.loads(path.read_text()) if path.exists() else {}
+    return {'key':key,'solarPricing':solar_pricing(),'resources':resources,'chargers':charging_config(),'tariffs':[],'api':reverse('tool-api',args=[key]),'contact':reverse('contact'),'staticPreview':False}
+
 def tool(request,key):
     chosen=next((x for x in TOOLS if x[0]==key),None)
     if not chosen:raise Http404
-    path=Path(__file__).with_name('solar_resources.json');resources=json.loads(path.read_text()) if path.exists() else {}
-    config={'key':key,'solarPricing':solar_pricing(),'resources':resources,'chargers':charging_config(),'tariffs':[],'api':reverse('tool-api',args=[key]),'contact':reverse('contact'),'staticPreview':False}
+    config=tool_config(key)
     return render(request,'web/tool_page.html',{'title':chosen[1]+(' · Calculadora de tarifas' if key=='factura' else ''),'tool_key':key,'night_batteries':night_batteries() if key=='backup' else [],'tool_title':chosen[1],'tool_description':chosen[2],'tool_config':config,'ai_ready':settings.AI_INVOICE_ENABLED and settings.UPLOADS_ENABLED and settings.PRIVACY_READY,'invoice_form':InvoiceAIForm()})
 
 @require_GET
@@ -93,7 +96,8 @@ def tool_api(request,key):
             if row['slug']=='growatt-thor-11-22as':spec={'kw':11 if variant=='11' else 22,'phases':3} if variant in ('11','22') else None
             if not spec:raise ValueError('Elige la variante de potencia.')
             result=calc.charge(d,spec,row['pricing'])
-            result.update(product=row['name'],vehicle=str(d.get('vehicle',''))[:120],photovoltaic=bool(d.get('solar')),supply=d.get('supply'))
+            location = {'house':'Vivienda','community':'Garaje comunitario','business':'Empresa'}.get(str(d.get('site')), '')
+            result.update(location=location,product=row['name'],vehicle=str(d.get('vehicle',''))[:120],photovoltaic=bool(d.get('solar')),supply=d.get('supply'))
         service,need=('Electricidad y punto de recarga','Punto de recarga') if key=='recarga' else ('Ahorro en factura y tarifas','Revisar mi factura') if key=='factura' else ('Solar, baterías y eólica','Batería' if key=='backup' else 'Nueva instalación solar')
         summary='Estudio '+key+': '+json.dumps(result,ensure_ascii=False)[:1400]
         payload={'service':service,'need':need,'summary':summary}

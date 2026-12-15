@@ -46,9 +46,13 @@ def homepage(request):
         review.has_direct_google_review=is_google_review_link(review.google_review_url)
         review.google_destination=review.google_review_url if review.has_direct_google_review else google_reviews_url
 
-    services={s.slug:s for s in Service.objects.all()}
-    order=['autoconsumo-solar','aisladas-baterias','puntos-de-recarga','camper-autocaravanas','instalaciones-electricas']
-    return render(request,'web/home.html',{'title':'Energía Renovable en Conil y Cádiz','projects':Project.objects.filter(published=True)[:3],'guides':Article.objects.filter(published=True).filter(Q(publish_at__isnull=True)|Q(publish_at__lte=timezone.now()))[:3],'home_services':[services[k] for k in order if k in services],'sections':{s.key:s for s in HomeSection.objects.all()},'slides':HeroSlide.objects.filter(published=True),'reviews':reviews,'google_reviews_url':google_reviews_url})
+    return render(request,'web/home.html',{
+        'title':'Energía Renovable en Conil y Cádiz',
+        'projects':Project.objects.filter(published=True)[:3],
+        'sections':{s.key:s for s in HomeSection.objects.all()},
+        'slides':HeroSlide.objects.filter(published=True),
+        'reviews':reviews, 'google_reviews_url':google_reviews_url,
+    })
 
 def service(request,slug):
     context={'service':get_object_or_404(Service,slug=slug)}
@@ -62,13 +66,35 @@ def service(request,slug):
     context['related_guides'] = Article.objects.filter(
         published=True, category__in=categories.get(slug, [])
     ).filter(Q(publish_at__isnull=True) | Q(publish_at__lte=timezone.now()))[:3]
+    if slug == 'puntos-de-recarga':
+        from .tool_views import tool_config
+        config = tool_config('recarga')
+        products = CatalogProduct.objects.select_related('brand').in_bulk(
+            [row['slug'] for row in config['chargers']], field_name='slug'
+        )
+        context.update(
+            tool_key='recarga', tool_config=config, **finance_context(),
+            chargers=[products[row['slug']] for row in config['chargers'] if row['slug'] in products],
+            projects=Project.objects.filter(published=True, category='Puntos de recarga')[:3],
+        )
+        return render(request, 'web/charging_service.html', context)
+    from urllib.parse import quote, urlencode
+    interests = {
+        'autoconsumo-solar': ('Solar, baterías y eólica', 'Nueva instalación solar'),
+        'aisladas-baterias': ('Solar, baterías y eólica', 'Instalación aislada'),
+        'instalaciones-electricas': ('Electricidad y punto de recarga', 'Trabajo eléctrico'),
+        'camper-autocaravanas': ('Camper, autocaravana y náutica', ''),
+    }
+    context['service_contact'] = reverse('contact')
+    if slug in interests:
+        group, need = interests[slug]
+        context['service_contact'] += '?' + urlencode({'servicio':group, 'necesidad':need}, safe='', quote_via=quote)
     if slug in ('autoconsumo-solar', 'aisladas-baterias'):
         context['battery_brands'] = Brand.objects.filter(
             visible=True, products__kind='battery', products__visible=True
         ).distinct()
     if slug=='instalaciones-electricas':
         import json
-        from urllib.parse import urlencode
         categories=json.loads((Path(__file__).parent/'home_automation.json').read_text())
         for category in categories:
             category['contact_url']=reverse('contact')+'?'+urlencode({'servicio':'Electricidad y punto de recarga','necesidad':category['need']})
@@ -160,14 +186,17 @@ def private_invoice(request,pk):
     response['Cache-Control']='private, no-store';response['X-Robots-Tag']='noindex, nofollow'
     return response
 
-def savings(request,part='index'):
+def finance_context():
     import json
     terms=FinanceTerms.objects.filter(verified=True).order_by('-updated').first()
     config=json.loads((Path(__file__).parent/'finance_reference.json').read_text())
     if terms:
         config={'annualRate':float(terms.annual_rate),'months':[int(x.strip()) for x in terms.months.split(',')],'upfrontFee':float(terms.upfront_fee),'minAmount':float(terms.min_amount),'maxAmount':float(terms.max_amount),'reference':terms.lender,'feesConfirmed':True,'reviewedOn':str(terms.updated)}
     options=[{'months':m,'label':str(m)+' meses · '+str(m//12)+(' año' if m//12==1 else ' años')+(' y '+str(m%12)+' meses' if m%12 else '')} for m in config['months']]
-    return render(request,'web/savings.html',{'title':{'index':'Ahorro y financiación','rates':'Tarifas y comercializadoras','finance':'Financiación'}[part],'part':part,'terms':terms,'finance_config':config,'finance_options':options})
+    return {'terms':terms,'finance_config':config,'finance_options':options}
+
+def savings(request,part='index'):
+    return render(request,'web/savings.html',{'title':{'index':'Ahorro y financiación','rates':'Tarifas y comercializadoras','finance':'Financiación'}[part],'part':part,**finance_context()})
 
 @require_GET
 def finance_calculate(request):

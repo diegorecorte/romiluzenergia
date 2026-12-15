@@ -3,7 +3,7 @@
 {% block extra_head %}{% if viewer %}
 {% include 'web/viewer_assets.html' %}
 {% endif %}{% endblock %}
-{% block content %}<section class="product-detail wrap section"><a class="product-back" href="{% url 'catalog' %}?marca={{ product.brand.name|urlencode }}#catalog-products">← Volver a {{ product.brand.name }}</a><div class="product-detail-layout">{% if viewer %}
+{% block content %}<section class="product-detail wrap section">{% if product.kind == 'evcharger' %}<a class="product-back" href="{% url 'service' 'puntos-de-recarga' %}?modelo={{ product.slug }}#cargadores">← Puntos de recarga</a>{% else %}<a class="product-back"  href="{% url 'catalog' %}?marca={{ product.brand.name|urlencode }}#catalog-products">← Volver a {{ product.brand.name }}</a>{% endif %}<div class="product-detail-layout">{% if viewer %}
   {% include 'web/equipment_viewer.html' %}
 {% else %}<div class="product-detail-photo">{% include 'web/product_image.html' %}</div>{% endif %}<div class="product-detail-copy"><p class="eyebrow">{{ product.brand.name }} · {{ product.get_kind_display }}</p><h1>{{ product.title }}</h1><p class="product-detail-capacity">{{ product.capacity }}</p><p>{{ product.description }}</p>{% if viewer %}
   <a class="button" href="{{ product.installation_contact_url }}">Solicitar presupuesto</a>
