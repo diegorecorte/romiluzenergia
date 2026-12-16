@@ -107,3 +107,36 @@ test('El consumo puntual, la potencia cubierta por el sol y el vertido no dispar
   assert.equal(read(1).grid,2);
   t.mock.timers.tick(5000);
 });
+
+test('Al bajar el sol, la red completa la carga o el balanceo reduce la potencia', () => {
+  const values = {home:.7,contract:2.4,limit:2.3,mode:'mixed'};
+  assert.equal(calc({...values,pv:3}).gridCar,0);
+  assert.equal(calc({...values,pv:2}).gridCar,1);
+  const shaded = calc({...values,pv:0});
+  assert.equal(shaded.car,1.7);
+  assert.equal(shaded.grid,2.4);
+  assert.equal(calc({...values,pv:0,contract:3.45}).car,2.3);
+  assert.equal(calc({...values,pv:0,mode:'solar'}).gridCar,0);
+  const fixed = calc({...values,pv:0,mode:'fixed'});
+  assert.equal(fixed.grid,3);
+  assert.equal(fixed.state,'overload');
+  assert.equal(calc({...values,pv:.6,mode:'fixed'}).state,'mixed');
+});
+
+test('Salir de la simulación cancela el disparo del ICP y limpia el estado del contador', t => {
+  t.mock.timers.enable({apis:['setTimeout']});
+  let trips=0;
+  const meter=createMeter(()=>trips++);
+  const fixed=calc({pv:0,home:.7,limit:2.3,contract:2.4,mode:'fixed'});
+  meter.read(fixed,2.4,30);
+  t.mock.timers.tick(1000);
+  meter.stop();
+  t.mock.timers.tick(3000);
+  assert.equal(trips,0);
+  meter.read(fixed,2.4,30);
+  t.mock.timers.tick(3000);
+  assert.equal(trips,1);
+  assert.equal(meter.read(fixed,2.4,30).state,'tripped');
+  meter.stop();
+  assert.equal(meter.read(fixed,3.45,30).grid,3);
+});

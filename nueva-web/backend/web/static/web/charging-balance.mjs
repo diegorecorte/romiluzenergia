@@ -4,18 +4,20 @@ export function chargingBalance({pv, home, contract, mode, limit, phases, capaci
   const values = [pv, home, contract, limit, capacity, start];
   if (!values.every(Number.isFinite) || Math.min(...values) < 0 ||
       !contract || !capacity || start > 100 || ![1, 3].includes(phases) ||
-      !['solar', 'mixed'].includes(mode)) throw new RangeError('Invalid charging scenario');
+      !['solar', 'mixed', 'fixed'].includes(mode)) throw new RangeError('Invalid charging scenario');
 
   const [solarW, homeW, contractW, limitW] = values.slice(0, 4).map(n => Math.round(n * 1000));
   const surplus = Math.max(0, solarW - homeW);
-  const allowance = mode === 'solar' ? surplus : Math.max(0, solarW + contractW - homeW);
+  // A fixed setpoint has no dynamic load balancing. The meter still sees total import.
+  const allowance = mode === 'fixed' ? limitW :
+    mode === 'solar' ? surplus : Math.max(0, solarW + contractW - homeW);
   const minimum = 230 * 6 * phases;
   const possible = Math.min(allowance, limitW);
   const carW = start >= 80 || possible < minimum ? 0 : possible;
   const fromSolar = Math.min(carW, surplus);
   const net = homeW + carW - solarW;
   let state;
-  if (homeW - solarW > contractW) state = 'overload';
+  if (net > contractW) state = 'overload';
   else if (start >= 80) state = 'complete';
   else if (limitW < minimum) state = 'limited';
   else if (!carW) state = mode === 'solar' ? 'waiting' : 'paused';
@@ -56,6 +58,11 @@ export function createMeter(onTrip) {
       return {...balance, state: overload ? 'tripped' : 'ready',
         pv: 0, home: 0, grid: 0, car: 0, solarCar: 0, gridCar: 0,
         minutes: start >= 80 ? 0 : null, afterHour: start};
+    },
+    stop() {
+      cancel();
+      overload = false;
+      tripped = false;
     },
     reset() {
       if (!overload) tripped = false;

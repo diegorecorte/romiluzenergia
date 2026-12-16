@@ -1,3 +1,4 @@
+import {housePower} from './house-power.mjs';
 import {simulateDay,defaults} from './energy-model.mjs';
 import {equipment,equipmentContact,equipmentCatalog} from './energy-hotspots.mjs';
 const root=document.querySelector('#energy-experience');
@@ -12,16 +13,14 @@ if(root){
  const power=n=>f.format(n)+' kW';
  const options=()=>({outage:mode==='outage',backup:backup.checked,zeroExport:mode==='zero'});
  function syncFields(){for(const [key,value] of Object.entries(config))form.elements[key].value=value;}
- function render(){
-  const result=simulateDay(config,options());
-  const r=result.rows[Number(hour.value)];
-  const h=String(r.hour).padStart(2,'0');
-  root.querySelector('#energy-hour-label').textContent=h+':00–'+String(r.hour+1).padStart(2,'0')+':00';
+ const powerPanel=root.querySelector('#house-power');
+ const live=housePower(powerPanel,render,power);
+ function renderFlows(r){
   photo.classList.toggle('is-night',r.hour<7||r.hour>=19);photo.classList.toggle('is-cut',r.cut);
   backup.closest('label').hidden=mode!=='outage';
   for(const button of root.querySelectorAll('[data-energy-mode]'))button.setAttribute('aria-pressed',String(button.dataset.energyMode===mode));
-  root.querySelector('#energy-scenario-context').textContent=(custom?'Tus parámetros del ejemplo: ':'Parámetros de este ejemplo: ')+f.format(config.pvKW)+' kWp solares · batería '+f.format(config.batteryKWh)+' kWh · casa '+f.format(config.dailyKWh)+' kWh/día · coche solicita '+f.format(config.carNeedKWh)+' kWh. '+(mode==='export'||mode==='zero'?'Puedes comparar ambos apartados con las mismas condiciones.':'Puedes adaptar los datos debajo.');
-  const labels={solar:power(r.pv),home:power(r.home),battery:(r.charge>.001?'Carga '+power(r.charge):r.discharge>.001?'Entrega '+power(r.discharge):'En espera')+' · '+f.format(r.soc)+' %',car:power(r.car),grid:r.cut?'Sin suministro':r.gridImport>.001?'Importando '+power(r.gridImport):r.gridExport>.001?'Exportando '+power(r.gridExport):mode==='zero'?'Sin vertido · 0 kW':'Sin intercambio · 0 kW'};
+  const labels={solar:power(r.pv),home:power(r.home),battery:mode==='power'?'En espera':(r.charge>.001?'Carga '+power(r.charge):r.discharge>.001?'Entrega '+power(r.discharge):'En espera')+' · '+f.format(r.soc)+' %',car:power(r.car),grid:r.cut?'Sin suministro':r.gridImport>.001?'Importando '+power(r.gridImport):r.gridExport>.001?'Exportando '+power(r.gridExport):mode==='zero'?'Sin vertido · 0 kW':'Sin intercambio · 0 kW'};
+  if(mode==='power' && r.cut)labels.grid=powerPanel.querySelector('[data-icp="off"]').textContent;
   if(selectedEquipment){
    const item=equipment[selectedEquipment];
    root.querySelector('#energy-equipment-reading').textContent=selectedEquipment==='inverter'?'Producción solar: '+labels.solar:labels[item.reading];
@@ -37,7 +36,6 @@ if(root){
    grid:r.cut?'Red desconectada':r.gridImport>.001?'Red → vivienda':r.gridExport>.001?'Vivienda → red':mode==='zero'?'Vertido bloqueado':'Sin intercambio'
   };
   for(const [key,direction] of Object.entries(directions))root.querySelectorAll('[data-flow-direction="'+key+'"]').forEach(label=>{label.textContent=direction;});
-  for(const [id,key] of [['solar','solarKWh'],['home','consumptionKWh'],['grid','gridImportKWh'],['export','gridExportKWh'],['curtailed','curtailedKWh']])root.querySelector('#energy-total-'+id).textContent=f.format(result[key])+' kWh';
   const active=[],reverse=[];
   if(r.pv>.001)active.push('solar');if(r.home>.001)active.push('home');
   if(r.charge+r.discharge>.001)active.push('battery');if(r.discharge>.001)reverse.push('battery');
@@ -50,6 +48,25 @@ if(root){
    path.removeAttribute('marker-start');path.removeAttribute('marker-end');
    if(enabled)path.setAttribute(reversed?'marker-start':'marker-end','url(#energy-direction-'+key+')');
   });
+  root.dispatchEvent(new CustomEvent('energy:state',{detail:{...labels,active,reverse,night:r.hour<7||r.hour>=19||r.cut,houseOn:r.home>.001}}));
+ }
+ function render(){
+  const instant=mode==='power';
+  powerPanel.hidden=!instant;
+  root.classList.toggle('power-active',instant);
+  if(!instant)delete photo.dataset.meter;
+  if(instant){
+   root.querySelector('#energy-zero-readings').hidden=true;
+   renderFlows(live.read());
+   photo.dataset.meter=powerPanel.dataset.meter;
+   return;
+  }
+  const result=simulateDay(config,options());
+  const r=result.rows[Number(hour.value)];
+  const h=String(r.hour).padStart(2,'0');
+  root.querySelector('#energy-hour-label').textContent=h+':00–'+String(r.hour+1).padStart(2,'0')+':00';
+  root.querySelector('#energy-scenario-context').textContent=(custom?'Tus parámetros del ejemplo: ':'Parámetros de este ejemplo: ')+f.format(config.pvKW)+' kWp solares · batería '+f.format(config.batteryKWh)+' kWh · casa '+f.format(config.dailyKWh)+' kWh/día · coche solicita '+f.format(config.carNeedKWh)+' kWh. '+(mode==='export'||mode==='zero'?'Puedes comparar ambos apartados con las mismas condiciones.':'Puedes adaptar los datos debajo.');
+  for(const [id,key] of [['solar','solarKWh'],['home','consumptionKWh'],['grid','gridImportKWh'],['export','gridExportKWh'],['curtailed','curtailedKWh']])root.querySelector('#energy-total-'+id).textContent=f.format(result[key])+' kWh';
   let title,text;
   if(r.cut){
    title=!backup.checked?'Corte de red: sin backup no hay suministro.':r.home>.001?'Corte de red: la batería mantiene lo esencial.':'Corte de red: la batería no tiene energía disponible.';
@@ -70,10 +87,12 @@ if(root){
   root.querySelector('#energy-zero-readings').hidden=mode!=='zero';
   root.querySelector('#energy-potential-pv').textContent=power(r.availablePV);root.querySelector('#energy-used-pv').textContent=power(r.pv);
   root.querySelector('#energy-curtailed-status').textContent=r.curtailed>.001?'Producción limitada en esta hora: '+power(r.curtailed)+'. No se genera ni se almacena esa parte del potencial solar.':'En esta hora no hace falta limitar producción solar.';
-  root.dispatchEvent(new CustomEvent('energy:state',{detail:{...labels,active,reverse,night:r.hour<7||r.hour>=19||r.cut,houseOn:r.home>.001}}));
+  renderFlows(r);
  }
  root.querySelectorAll('[data-energy-mode]').forEach(button=>button.addEventListener('click',()=>{
+  if(mode==='power' && button.dataset.energyMode!=='power')live.stop();
   mode=button.dataset.energyMode;
+  if(mode==='power'){render();return;}
   if(!custom){if(mode==='export'||mode==='zero')config={...surplus};else if(mode==='day')config={...defaults};syncFields();}
   hour.value=mode==='night'?21:mode==='outage'?19:12;
   if(mode==='export'||mode==='zero'){
@@ -100,7 +119,8 @@ if(root){
   root.querySelector('#equipment-backup-actions').hidden=selectedEquipment!=='backup';
   root.querySelector('#equipment-grid-actions').hidden=selectedEquipment!=='grid';
   root.querySelector('#equipment-grid-note').textContent='';
-  root.querySelector('[data-energy-mode="'+item.scenario+'"]').click();
+  if(mode!=='power')root.querySelector('[data-energy-mode="'+item.scenario+'"]').click();
+  else render();
   requestAnimationFrame(()=>panel.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
  }));
  root.querySelectorAll('[data-equipment-grid-mode]').forEach(button=>button.addEventListener('click',()=>{
@@ -133,5 +153,9 @@ if(root){
  root.querySelector('#energy-calculation-disclosure').hidden=false;
  const requestedEquipment=new URLSearchParams(location.search).get('equipo');
  if(requestedEquipment&&Object.hasOwn(equipment,requestedEquipment))root.querySelector('[data-equipment="'+requestedEquipment+'"]').click();
+ else if(location.hash==='#potencia')root.querySelector('[data-energy-mode="power"]').click();
  else render();
+ window.addEventListener('hashchange',()=>{
+  if(location.hash==='#potencia')root.querySelector('[data-energy-mode="power"]').click();
+ });
 }

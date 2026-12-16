@@ -237,8 +237,11 @@ class WebsiteTests(TestCase):
             self.assertIn('energy-controls', controls.classes)
             self.assertIn('energy-components', controls.getnext().classes)
             self.assertEqual(controls.xpath('.//button/@data-energy-mode'),
-                             ['day','export','zero','night','outage'])
-            self.assertEqual(len(page.xpath('//*[@data-energy-mode]')),5)
+                             ['day','export','zero','night','outage','power'])
+            self.assertEqual(len(page.xpath('//*[@data-energy-mode]')),6)
+            self.assertEqual(controls.xpath('.//*[@id="house-power"]//input/@id'),
+                             ['hp-contract','hp-pv','hp-home','hp-limit'])
+            self.assertEqual(controls.xpath('.//button/@data-charge'),['mixed','fixed','solar'])
             self.assertTrue(photo.xpath('following::*[@id="energy-description"]'))
 
     def test_house_equipment_points_are_available(self):

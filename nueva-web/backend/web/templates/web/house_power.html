@@ -1,0 +1,50 @@
+<section id="house-power" aria-label="Potencia y recarga" hidden>
+  <div class="hp-controls">
+    <label><span>Potencia contratada</span><output for="hp-contract"></output>
+      <input id="hp-contract" type="range" min="1" max="15" step=".05" value="2.4"></label>
+    <label><span>Producción solar</span><output for="hp-pv"></output>
+      <input id="hp-pv" type="range" min="0" max="8" step=".1" value="3"></label>
+    <label><span>Consumo de la casa</span><output for="hp-home"></output>
+      <input id="hp-home" type="range" min="0" max="10" step=".1" value=".7"></label>
+    <label><span>Potencia solicitada por el coche</span><output for="hp-limit"></output>
+      <input id="hp-limit" type="range" min="1.4" max="7.4" step=".1" value="2.3"></label>
+  </div>
+  <div class="hp-sources">
+    <div><span>Del sol al coche</span><strong data-kw="solarCar"></strong></div>
+    <div><span>De la red al coche</span><strong data-kw="gridCar"></strong></div>
+    <div><span>Carga del coche</span><strong data-kw="car"></strong></div>
+    <div><span>Compra total a la red</span><strong data-kw="import"></strong></div>
+  </div>
+  <div class="hp-bar" aria-hidden="true"><i></i><i></i></div>
+  <div class="hp-buttons" role="group" aria-label="Modo de recarga">
+    <button type="button" data-charge="mixed" aria-pressed="true">Carga automática</button>
+    <button type="button" data-charge="fixed" aria-pressed="false">Potencia fija</button>
+    <button type="button" data-charge="solar" aria-pressed="false">Solo excedentes</button>
+  </div>
+  <div class="hp-status" role="status" aria-atomic="true">
+    <strong data-icp="online">ICP conectado</strong>
+    <strong data-icp="warning" hidden>Potencia superada</strong>
+    <strong data-icp="off" hidden>ICP disparado</strong>
+    <strong data-excess></strong>
+    <span data-state="sun">El sol cubre la casa y toda la carga del coche.</span>
+    <span data-state="mixed" hidden>La red completa la carga sin superar la potencia contratada.</span>
+    <span data-state="reduced" hidden>El cargador reduce la carga del coche para respetar el límite de la red.</span>
+    <span data-state="export" hidden>El coche ha alcanzado su límite de carga y el sobrante va a la red.</span>
+    <span data-state="waiting" hidden>Carga en pausa. El excedente solar no alcanza el mínimo de arranque.</span>
+    <span data-state="paused" hidden>Carga en pausa. Falta potencia libre para arrancar.</span>
+    <span data-state="overload" hidden>Si el exceso continúa, el ICP cortará el suministro en 3 segundos simulados.</span>
+    <span data-state="tripped" hidden>Corte de suministro. Baja el consumo para poder rearmar el ICP.</span>
+    <span data-state="ready" hidden>La demanda vuelve a estar dentro del límite. Pulsa «Rearmar ICP» para recuperar el suministro.</span>
+  </div>
+  <div class="hp-actions">
+    <button type="button" data-test-icp>Probar ICP · 3 kW / 2,4 kW</button>
+    <button type="button" data-reduce-load hidden>Reducir consumo</button>
+    <button type="button" data-reset-icp hidden>Rearmar ICP</button>
+    <button type="button" data-restart>Restablecer ejemplo</button>
+  </div>
+  <p data-hint="mixed">Baja la producción solar. La red aporta lo que falta y el cargador da prioridad a la casa.</p>
+  <p data-hint="fixed" hidden>El coche mantiene la potencia solicitada, aunque la compra de la casa y del coche supere el contrato.</p>
+  <p data-hint="solar" hidden>El coche solo usa el sol que sobra después de alimentar la casa.</p>
+  <p>Ejemplo instantáneo monofásico a 230 V. Carga mínima de 1,38 kW. Batería doméstica en espera y sin backup.</p>
+  <p>Simulación acelerada del interruptor de control de potencia (ICP). El corte se muestra tras 3 segundos de exceso. En un contador real el tiempo depende de cuánto se supere la potencia contratada y durante cuánto tiempo.</p>
+</section>

@@ -43,7 +43,7 @@
 }
 .energy-visual-panel .energy-modes {
   display:grid;
-  grid-template-columns:repeat(5,minmax(0,1fr));
+  grid-template-columns:repeat(6,minmax(0,1fr));
   gap:8px;
 }
 .energy-visual-panel .energy-mode {
@@ -59,6 +59,69 @@
   .energy-visual-panel .energy-controls {padding:10px 10px 0}
   .energy-visual-panel .energy-modes {grid-template-columns:repeat(6,minmax(0,1fr))}
   .energy-visual-panel .energy-mode {grid-column:span 2}
-  .energy-visual-panel .energy-mode:nth-child(-n+2) {grid-column:span 3}
+}
+@media (max-width:480px) {
+  .energy-visual-panel .energy-mode {grid-column:span 3;padding:6px;min-height:44px}
 }
 .energy-visual-panel + .energy-scenario-context {margin-top:16px}
+
+/* The live power example has no hourly averages or daily totals. */
+.power-active :is(.energy-scenario-context,.energy-explanation,.energy-hour-control,.energy-data-details,.energy-daily-details,.energy-calculation),
+#house-power[hidden], #house-power [hidden] {display:none!important}
+.energy-visual-panel .energy-mode[data-energy-mode=power] {border:2px solid #34752e}
+.energy-mode[data-energy-mode=power][aria-pressed=true] {background:#286929}
+#house-power {
+  --hp-blue:#0968ab; --hp-sun:#eea623;
+  padding:clamp(12px,1.8vw,22px);margin-top:4px;
+  color:#153951;background:white;border-radius:12px;border:1px solid #c9dde4;
+  font-size:16px;line-height:1.35;font-weight:400;font-variant-numeric:tabular-nums;
+}
+.hp-controls,.hp-sources {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.hp-controls label {
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-content:flex-end;align-items:end;
+  gap:4px 8px;min-width:0;margin:0;color:#153951;font-weight:700;font-size:15px;
+}
+.hp-controls output {font-size:17px;color:var(--blue);white-space:nowrap}
+.hp-controls input[type=range] {flex:1 0 100%;width:100%;margin:0;padding:0;min-width:0;height:34px;accent-color:var(--hp-blue);border:0;cursor:pointer}
+.hp-controls #hp-pv {accent-color:#c27707}
+.hp-controls #hp-home {accent-color:#398140}
+.hp-controls #hp-limit {accent-color:#8152ac}
+.hp-sources {margin:8px 0;background:#f1f6fa;border-radius:8px;padding:12px}
+.hp-sources span {display:block;font-size:14px}
+.hp-sources strong {font-size:clamp(17px,1.65vw,22px);color:var(--hp-blue)}
+.hp-sources div:first-child strong {color:#925300}
+.hp-sources div:nth-child(3) strong {color:#77409e}
+.hp-bar {display:flex;height:8px;background:#dce7eb;border-radius:8px;overflow:hidden}
+.hp-bar i:first-child {background:var(--hp-sun)}
+.hp-bar i:last-child {background:var(--hp-blue)}
+.hp-buttons,.hp-actions {display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#house-power button {
+  min-height:44px;font-size:15px;font-weight:700;color:var(--blue);
+  border-radius:8px;border:1px solid #aec5d3;padding:8px 14px;background:white;
+}
+#house-power button:hover {border-color:var(--blue)}
+#house-power button[aria-pressed=true], #house-power [data-reset-icp] {color:white;background:var(--blue)}
+#house-power .hp-status {
+  background:#edf7ef;color:#235a2e;border-radius:8px;padding:12px;margin:12px 0;
+}
+#house-power[data-meter=warning] .hp-status {background:#fff1d2;color:#874809}
+#house-power[data-meter=off] .hp-status {background:#fff0eb;color:#992b19}
+.hp-status strong {margin-right:6px}
+#house-power p {font-size:14px;margin:12px 0 0;color:#405967}
+#house-power [data-hint] {font-size:16px;color:#153951}
+#house-power input:focus-visible {outline:3px solid #de992d;outline-offset:1px}
+@media(max-width:940px){
+  .hp-controls,.hp-sources {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 15px}
+}
+@media(max-width:560px){
+  .hp-controls label {font-size:14px;align-content:end}
+  .hp-controls output {font-size:15px}
+  .hp-controls input[type=range] {height:38px}
+  #house-power .hp-buttons {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  #house-power .hp-buttons button {padding:6px 3px;overflow-wrap:anywhere;font-size:14px}
+  #house-power .hp-actions button {flex-grow:1;font-size:14px;padding:6px}
+}
+.energy-flow-layout[data-meter=warning] .reading-grid {background:#834507;border-color:#ffc344}
+.energy-flow-layout[data-meter=off] .reading-grid {background:#93251b;border-color:#ffb6a4}
+.energy-flow-layout[data-meter=off]>img {filter:brightness(.65) saturate(.5)}
+.hp-controls label,.hp-sources>div {overflow-wrap:anywhere}
