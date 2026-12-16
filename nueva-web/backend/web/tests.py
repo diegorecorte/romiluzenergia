@@ -228,6 +228,19 @@ class WebsiteTests(TestCase):
         self.assertContains(response,'id="energy-curtailed-status"')
         self.assertNotContains(response,'photo-arrow')
 
+    def test_house_modes_follow_image_before_readings_and_explanation(self):
+        from lxml import html
+        for lang in ('', '/en', '/de', '/fr', '/pt'):
+            page=html.fromstring(self.client.get(lang+'/asi-funciona').content)
+            photo=page.get_element_by_id('energy-photo')
+            controls=photo.getnext()
+            self.assertIn('energy-controls', controls.classes)
+            self.assertIn('energy-components', controls.getnext().classes)
+            self.assertEqual(controls.xpath('.//button/@data-energy-mode'),
+                             ['day','export','zero','night','outage'])
+            self.assertEqual(len(page.xpath('//*[@data-energy-mode]')),5)
+            self.assertTrue(photo.xpath('following::*[@id="energy-description"]'))
+
     def test_house_equipment_points_are_available(self):
         response=self.client.get('/asi-funciona')
         for key in ['solar','battery','car','backup','grid']:

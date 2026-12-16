@@ -33,3 +33,32 @@
  .energy-flow-layout .hotspot-backup{top:36%}
 }
 @media(prefers-reduced-motion:reduce){.energy-flow-layout .energy-meter-pillar img{transition:none}}
+
+/* Keep the scenario buttons next to the house, above all variable-height text. */
+.energy-visual-panel .energy-controls {
+  display:grid;
+  gap:8px;
+  margin:0;
+  padding:12px 14px 0;
+}
+.energy-visual-panel .energy-modes {
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:8px;
+}
+.energy-visual-panel .energy-mode {
+  min-height:46px;
+  padding:9px 8px;
+  line-height:1.25;
+  overflow-wrap:anywhere;
+}
+.energy-visual-panel .energy-mode:hover {border-color:var(--blue)}
+.energy-visual-panel .energy-mode:focus-visible {outline-offset:1px}
+.energy-visual-panel .energy-backup[hidden] {display:none}
+@media (max-width:850px) {
+  .energy-visual-panel .energy-controls {padding:10px 10px 0}
+  .energy-visual-panel .energy-modes {grid-template-columns:repeat(6,minmax(0,1fr))}
+  .energy-visual-panel .energy-mode {grid-column:span 2}
+  .energy-visual-panel .energy-mode:nth-child(-n+2) {grid-column:span 3}
+}
+.energy-visual-panel + .energy-scenario-context {margin-top:16px}
