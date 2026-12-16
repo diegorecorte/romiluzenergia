@@ -51,9 +51,13 @@ def night_batteries():
     return [(visible[slug], wh) for slug, wh in capacities.items() if slug in visible]
 
 
+def solar_resources():
+    path = Path(__file__).with_name('solar_resources.json')
+    return json.loads(path.read_text()) if path.exists() else {}
+
+
 def tool_config(key):
-    path=Path(__file__).with_name('solar_resources.json');resources=json.loads(path.read_text()) if path.exists() else {}
-    return {'key':key,'solarPricing':solar_pricing(),'resources':resources,'chargers':charging_config(),'tariffs':[],'api':reverse('tool-api',args=[key]),'contact':reverse('contact'),'staticPreview':False}
+    return {'key':key,'solarPricing':solar_pricing(),'resources':solar_resources(),'chargers':charging_config(),'tariffs':[],'api':reverse('tool-api',args=[key]),'contact':reverse('contact'),'staticPreview':False}
 
 def tool(request,key):
     chosen=next((x for x in TOOLS if x[0]==key),None)

@@ -52,6 +52,13 @@ if (hero) {
 }
 const leadForm = document.querySelector('#lead-form');
 if (leadForm) {
+  if (window.location.hash === '#estudio-solar') {
+    try {
+      const summary = window.sessionStorage.getItem('romiluz-solar');
+      if (summary && !leadForm.elements.comentario.value) leadForm.elements.comentario.value = summary.slice(0,2000);
+      window.sessionStorage.removeItem('romiluz-solar');
+    } catch { /* El contacto sigue disponible si el navegador bloquea el almacenamiento. */ }
+  }
   const groups = JSON.parse(document.querySelector('#service-groups').textContent);
   const service = leadForm.elements.servicio;
   const need = leadForm.elements.necesidad;

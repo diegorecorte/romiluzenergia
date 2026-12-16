@@ -110,5 +110,7 @@ find('[data-outage]').addEventListener('click', () => {
   document.querySelector('#tool-result').replaceChildren();
   if (form.checkValidity()) form.requestSubmit();
 });
+const planned = Number(new URLSearchParams(window.location.search).get('bateria'));
+if (sizes.includes(planned)) selected = sizes.indexOf(planned);
 update();
 root.hidden = false;

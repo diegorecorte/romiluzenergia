@@ -1,11 +1,5 @@
 <div class="service-shortcuts service-options">
-  {% if area == 'autoconsumo-solar' %}
-    <a href="{% url 'catalog' %}?tipo=panel#catalog-products">Paneles solares</a>
-    <a href="{% url 'catalog' %}?tipo=inverter#catalog-products">Inversores</a>
-    <a href="{% url 'tool' 'ahorro' %}">Calcular ahorro solar</a>
-    <a href="{% url 'tool' 'cubierta' %}">Simular colocación de paneles</a>
-    <a href="{% url 'installation-example' %}">Ver en 3D</a>
-  {% elif area == 'aisladas-baterias' %}
+  {% if area == 'aisladas-baterias' %}
     <a href="{% url 'catalog' %}?tipo=panel#catalog-products">Paneles solares</a>
     <a href="{% url 'catalog' %}?tipo=inverter#catalog-products">Inversores</a>
     <a href="{% url 'tool' 'backup' %}">Simular batería y backup</a>

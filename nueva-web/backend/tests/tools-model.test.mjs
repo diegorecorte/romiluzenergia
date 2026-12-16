@@ -7,3 +7,19 @@ test('Factura compara misma base de impuestos y deja ahorro sin confirmar en bla
 test('Se rechazan infinitos, números fuera de rango y superficies fraccionadas',()=>{for(const v of [-1,0,NaN,Infinity])assert.throws(()=>solar({consumption:v,yield:1700,buy:.2}));assert.throws(()=>roof({width:7,height:5,planes:1.5}));});
 
 test('Precios solares solo bajo referencia elegida y dentro del rango',()=>{const d={consumption:3600,yield:1733.63,buy:.2,battery:10,autoPrice:true};const p={name:'Test',base:1000,panel:200,batteryBase:100,batteryKWh:100,vat:21,min:2,max:20};assert.equal(pricedSolar(d,p).cases[0].investment,2178);assert.equal(pricedSolar(d,p).cases[1].investment,3509);assert.equal(pricedSolar({...d,autoPrice:false},p).cases[0].investment,null);assert.equal(pricedSolar(d,{...p,max:3}).cases[0].investment,null);});
+
+test('El panel seleccionado cambia tanto la geometría como la energía generada',()=>{
+  const sizes={width:7,height:5,orientation:'auto'};
+  const load={consumption:3600,yield:1733.63,buy:.2};
+  const small={width:1.134,height:1.762,watts:455};
+  assert.equal(roof(sizes).count,6);
+  assert.equal(roof(sizes,small).count,10);
+  assert.equal(roof(sizes,small).kwp,4.55);
+  const study=solar(load,{panels:4,watts:455});
+  assert.equal(study.kwp,1.82);
+  assert.equal(study.annualKWh,3155.2);
+  assert.ok(study.cases[0].saving<solar(load).cases[0].saving);
+  assert.equal(roof({...sizes,width:1},small).count,0);
+  assert.ok(solar(load,{panels:0,watts:455}).cases.every(result=>result.saving===0));
+  assert.throws(()=>solar(load,{panels:1.5,watts:455}));
+});

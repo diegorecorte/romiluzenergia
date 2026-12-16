@@ -93,6 +93,25 @@ def service(request,slug):
         context['battery_brands'] = Brand.objects.filter(
             visible=True, products__kind='battery', products__visible=True
         ).distinct()
+    if slug == 'autoconsumo-solar':
+        from .tool_views import night_batteries, solar_resources
+        # Power of each precise variant represented in the 3D catalogue.
+        watts = {'astronergy-astro-n5-585-605': 595, 'astronergy-astro-n7-455': 455,
+                 'ja-solar-topcon-535': 535, 'canadian-topbihiku6-620': 620}
+        visible = CatalogProduct.objects.select_related('brand').filter(
+            kind='panel', visible=True, brand__visible=True
+        ).in_bulk(watts, field_name='slug')
+        panels = [visible[key] for key in watts if key in visible and visible[key].viewer]
+        config = {
+            'resources': solar_resources(),
+            'panels': {p.slug: {'width': p.viewer.width/100, 'height': p.viewer.height/100,
+                                'watts': watts[p.slug], 'name': p.viewer.variant,
+                                'asset': p.viewer.asset} for p in panels},
+        }
+        context.update(panels=panels, solar_config=config, batteries=night_batteries(),
+                       show_installation=len(deye_pair()) == 2, **finance_context(),
+                       projects=Project.objects.filter(published=True, category='Autoconsumo')[:3])
+        return render(request, 'web/solar_service.html', context)
     if slug=='instalaciones-electricas':
         import json
         categories=json.loads((Path(__file__).parent/'home_automation.json').read_text())

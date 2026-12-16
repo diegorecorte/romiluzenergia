@@ -1,0 +1,161 @@
+{% extends 'web/base.html' %}{% load static %}
+{% block title %}{{ service.title }}{% endblock %}
+{% block description %}{{ service.summary }}{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'web/charging-service.css' %}">
+<link rel="stylesheet" href="{% static 'web/solar-service.css' %}">
+{% endblock %}
+{% block content %}
+{% get_static_prefix as static_root %}
+<div class="charge-hub solar-hub wrap">
+  <header class="charge-cover">
+    <img src="{% static 'assets/solar.webp' %}" alt="" fetchpriority="high">
+    <div>
+      <p class="eyebrow">ROMILUZ · CONIL DE LA FRONTERA · CÁDIZ</p>
+      <h1>Placas solares</h1>
+      <p>Descubre cuántas placas caben en tu tejado y cuánto podrías ahorrar con y sin batería.</p>
+      <div class="charge-links">
+        {% if panels %}<a class="button" href="#tejado">Simular mi tejado</a>{% endif %}
+        <a href="#presupuesto">Pedir presupuesto</a>
+      </div>
+    </div>
+  </header>
+  {% if panels %}
+  <nav class="charge-nav" aria-label="Placas solares">
+    <a href="#tejado" aria-current="location">Mi tejado</a>
+    <a href="#ahorro">Ahorro</a>
+    <a href="#vista-3d">Ver en 3D</a>
+    <a href="#equipos">Equipos</a>
+    <a href="#presupuesto">Presupuesto</a>
+  </nav>
+  <section id="tejado">
+    <h2>¿Cuántas placas caben en tu tejado?</h2>
+    <p>Introduce las medidas de una zona rectangular libre de obstáculos. Si el tejado está inclinado, mide sobre la pendiente.</p>
+    <div class="solar-layout">
+      <form id="solar-inputs">
+        <label>Localidad
+          <select name="town">{% for key, town in solar_config.resources.items %}<option value="{{ key }}">{{ town.name }}</option>{% endfor %}
+            <option value="manual">Otra localidad / rendimiento manual</option></select>
+        </label>
+        <label>Consumo anual (kWh)<input name="consumption" type="number" min="100" max="100000" required value="3600"></label>
+        <label>Ancho (m)<input name="width" type="number" min="1" max="30" step=".01" required value="7"></label>
+        <label>Largo (m)<input name="height" type="number" min="1" max="30" step=".01" required value="5"></label>
+        <label class="solar-full">Panel solar
+          <select name="panel">{% for product in panels %}<option value="{{ product.slug }}">{% if product.brand.name not in product.viewer.variant %}{{ product.brand.name }} · {% endif %}{{ product.viewer.variant }}</option>{% endfor %}</select>
+        </label>
+        <label class="solar-full">Colocación
+          <select name="orientation"><option value="auto">Comparar y aprovechar espacio</option><option value="portrait">Vertical</option><option value="landscape">Horizontal</option></select>
+        </label>
+        <details class="solar-full">
+          <summary>Medidas y rendimiento</summary>
+          <label>Margen libre en cada borde (m)<input name="margin" type="number" min=".2" max="3" step=".05" value=".5" required></label>
+          <label>Separación entre paneles (m)<input name="gap" type="number" min=".01" max=".5" step=".01" value=".02" required></label>
+          <label>Rendimiento solar de referencia (kWh/kWp/año)<input name="yield" type="number" min="400" max="2500" step=".01" required></label>
+          <p data-resource></p>
+        </details>
+      </form>
+      <div class="solar-drawing">
+        <div class="solar-caption"><strong data-panel-name></strong><span data-area></span></div>
+        <svg id="solar-roof" role="img" aria-label="Esquema orientativo de colocación de paneles" viewBox="0 0 700 340">
+          <defs>
+            <linearGradient id="glass" x2="0.35" y2="1"><stop stop-color="#265780"/><stop offset="1" stop-color="#0b233f"/></linearGradient>
+            <pattern id="tiles" width="18" height="10" patternUnits="userSpaceOnUse"><path d="M0 10V0H18M9 0V10" fill="none" stroke="#92573f" stroke-opacity=".27" stroke-width="1"/></pattern>
+          </defs>
+          <g data-plan></g>
+        </svg>
+        <div class="solar-caption"><label for="solar-count">Paneles instalados</label><strong data-count></strong></div>
+        <input id="solar-count" type="range" min="1" max="1" value="1" disabled>
+        <div class="solar-caption"><span>Máximo por espacio</span><strong data-max></strong></div>
+        <div class="solar-caption"><span>Para igualar el consumo anual</span><strong data-target></strong></div>
+        <p data-limited hidden>El espacio disponible limita la producción. El ahorro se calcula solo con las placas que caben.</p>
+        <p data-empty hidden>Con estas medidas no cabe ningún panel. Prueba otra superficie, otra colocación o un panel más pequeño.</p>
+        <p data-error role="alert" hidden>Revisa las medidas y los valores del estudio.</p>
+        <a href="#ahorro">Ver ahorro estimado ↓</a>
+      </div>
+    </div>
+    <p class="solar-note">Esquema orientativo. ROMILUZ debe revisar sombras, estructura, inclinación, pasillos y distancias entre filas.</p>
+  </section>
+  <section id="ahorro">
+    <h2>¿Cuánto puedes ahorrar al año?</h2>
+    <p data-saving-title class="sr-only">Ahorro anual estimado</p>
+    <div class="solar-summary" aria-live="polite">
+      <div><span>Potencia instalada</span><strong data-kwp>—</strong><span>Producción anual</span><strong data-energy>—</strong></div>
+      <div><span>Sin batería</span><strong data-base>—</strong><meter min="0" max="1" value="0" data-base-bar aria-label="Sin batería"></meter><span data-direct></span></div>
+      <div><span>Con batería</span><strong data-plus>—</strong><meter min="0" max="1" value="0" data-plus-bar aria-label="Con batería"></meter><span data-stored></span></div>
+    </div>
+    <p class="solar-note">Las barras indican qué parte de tu consumo cubrirías con energía solar.</p>
+    <p data-price-error hidden>Revisa las medidas y los valores del estudio.</p>
+    <form id="solar-prices">
+      <label>Precio de compra de energía (€/kWh)<input type="number" name="buy" min="0" max="2" step=".001" value=".20" required></label>
+      <label>Compensación de excedentes (€/kWh)<input type="number" name="sell" min="0" max="1" step=".001" value="0" required></label>
+      <label>Producción aprovechada directamente (%)<input type="number" name="direct" min="0" max="100" value="35" required></label>
+      <label>Batería a comparar (kWh)<select name="battery">
+        {% for battery, wh in batteries %}<option value="{{ wh|stringformat:'d' }}" {% if wh == 10240 %}selected{% endif %}>{{ battery }} · {{ battery.capacity }}</option>
+        {% empty %}<option value="10240">10,24 kWh</option>{% endfor %}
+      </select></label>
+    </form>
+    <p class="solar-note">Ejemplo con consumo mensual uniforme, un 80 % de capacidad útil y un 90 % de eficiencia. La compensación se limita al coste mensual de energía. No incluye costes fijos ni garantiza independencia de la red.</p>
+    <div class="service-shortcuts service-options">
+      <a href="{% url 'tool' 'ahorro' %}">Calculadora de ahorro solar</a>
+      <a data-backup href="{% url 'tool' 'backup' %}#bateria-nocturna">Simular la autonomía de una batería</a>
+      <a href="{% url 'energy' %}?equipo=solar">Ver cómo se reparte la energía</a>
+      <a href="#presupuesto">Pedir presupuesto</a>
+    </div>
+  </section>
+  <section id="vista-3d">
+    {% with first=panels.0 %}
+    <div class="charger-stage">
+      <img data-fallback src="{{ static_root }}assets/catalog/front/{{ first.viewer.asset }}.webp" loading="lazy" alt="{{ first }}">
+      <model-viewer src="{{ static_root }}assets/catalog/{{ first.viewer.asset }}.glb?v=2" ios-src="{{ static_root }}assets/catalog/{{ first.viewer.asset }}.usdz?v=2"
+        alt="{{ first }} · 3D" camera-controls touch-action="pan-y" camera-orbit="12deg 84deg 97%" disable-pan
+        interaction-prompt="none" shadow-intensity="0.7" exposure="1.1" ar ar-placement="floor" ar-scale="fixed" ar-modes="webxr quick-look">
+        <button type="button" slot="ar-button" class="button">Ver en mi espacio</button>
+      </model-viewer>
+    </div>
+    {% endwith %}
+    <div>
+      <h2>Tu panel en 3D</h2>
+      <select aria-label="Panel solar" data-panel-select>{% for product in panels %}<option value="{{ product.slug }}">{% if product.brand.name not in product.viewer.variant %}{{ product.brand.name }} · {% endif %}{{ product.viewer.variant }}</option>{% endfor %}</select>
+      <strong data-dimensions></strong>
+      <p data-viewer-hint>Gira el panel con el dedo. Al elegir otro modelo se actualizan el tejado y el ahorro.</p>
+      <p data-viewer-error hidden>Vista frontal del panel. El visor 3D no está disponible en este dispositivo.</p>
+      <div class="charge-links">
+        <a href="#tejado" class="button">Ver mi tejado</a>
+        {% for product in panels %}<a data-product="{{ product.slug }}" href="{% url 'catalog-product' product.slug %}" {% if not forloop.first %}hidden{% endif %}>Ver ficha</a>{% endfor %}
+      </div>
+    </div>
+  </section>
+  {% else %}<a href="{% url 'energy' %}?equipo=solar">Ver cómo se reparte la energía</a>{% endif %}
+  <section id="equipos">
+    <h2>Equipos para tu instalación</h2>
+    <div class="solar-equipment">
+      <a href="{% url 'catalog' %}?tipo=panel#catalog-products"><img loading="lazy" src="{% static 'assets/autoconsumo.webp' %}" alt=""><span>Paneles solares</span></a>
+      <a href="{% url 'catalog' %}?tipo=inverter#catalog-products"><img loading="lazy" src="{% static 'assets/catalog/front/deye-hibrido-sg06.webp' %}" alt=""><span>Inversores</span></a>
+      <a href="{% url 'catalog' %}?tipo=battery#catalog-products"><img loading="lazy" src="{% static 'assets/catalog/front/deye-se-f16-max.webp' %}" alt=""><span>Baterías y backup</span></a>
+      {% if show_installation %}<a href="{% url 'installation-example-y' %}"><img loading="lazy" src="{% static 'assets/catalog/front/instalacion-deye-y.webp' %}" alt=""><span>Instalación en 3D</span></a>{% endif %}
+    </div>
+    {% if battery_brands %}<details><summary>Baterías con las que trabajamos</summary>
+    <ul class="brand-list">{% for brand in battery_brands %}<li><a href="{% url 'catalog' %}?marca={{ brand.name|urlencode }}&amp;tipo=battery#catalog-products">{% include 'web/brand_mark.html' %}</a></li>{% endfor %}</ul></details>{% endif %}
+  </section>
+  <section id="presupuesto">
+    <h2>Solicita tu estudio solar</h2>
+    <p data-quote></p>
+    <div class="charge-links">
+      <a class="button" data-contact href="{{ service_contact }}">Pedir presupuesto</a>
+      <a data-whatsapp target="_blank" rel="noopener noreferrer" href="https://wa.me/34617919944">Consultar por WhatsApp</a>
+    </div>
+  </section>
+  <section class="charge-info">
+    <details><summary>Calcular la cuota de financiación</summary>{% include 'web/finance_calculator.html' %}</details>
+    <details><summary>{{ service.title }}</summary>{{ service.body|linebreaks }}</details>
+    {% for faq in service.faqs.all %}<details><summary>{{ faq.question }}</summary>{{ faq.answer|linebreaks }}</details>{% endfor %}
+    {% if related_guides %}<details><summary>Guías para tu instalación</summary>{% for guide in related_guides %}<p><a href="{% url 'article' guide.slug %}">{{ guide.title }}</a></p>{% endfor %}</details>{% endif %}
+    {% for project in projects %}<p><a href="{% url 'project' project.slug %}">{{ project.title }}</a> · {{ project.municipality }}</p>{% empty %}<a href="{% url 'projects' %}">Ver proyectos</a>{% endfor %}
+  </section>
+  {% if panels %}
+    {{ solar_config|json_script:'solar-config' }}
+    <script type="module" src="{% static 'web/solar-service.mjs' %}"></script>
+  {% endif %}
+</div>
+{% endblock %}
+{% block final_cta %}{% endblock %}

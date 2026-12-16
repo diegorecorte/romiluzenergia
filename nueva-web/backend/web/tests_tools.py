@@ -61,6 +61,24 @@ class ToolsTests(TestCase):
    self.assertContains(response,'web/smart-charge.mjs')
    self.assertContains(response,'id="charger-options"',count=1)
   self.assertNotContains(self.client.get('/herramientas/backup'),'web/smart-charge.mjs')
+ def test_solar_page_uses_only_visible_variants_and_has_a_fallback(self):
+  for prefix in ('','/en','/fr','/de','/pt'):
+   response=self.client.get(prefix+'/autoconsumo-solar')
+   for section in ['tejado','ahorro','vista-3d','equipos','presupuesto']:
+    self.assertContains(response,f'id="{section}"',count=1)
+    self.assertContains(response,f'href="#{section}"')
+   self.assertContains(response,'id="finance-form"',count=1)
+   self.assertContains(response,'id="solar-config"',count=1)
+   self.assertContains(response,'data-product="',count=4)
+   self.assertContains(response,'href="'+prefix+'/asi-funciona?equipo=solar"')
+  CatalogProduct.objects.filter(slug='astronergy-astro-n5-585-605').update(visible=False)
+  response=self.client.get('/autoconsumo-solar')
+  self.assertNotContains(response,'astronergy-astro-n5-585-605')
+  self.assertContains(response,'data-product="',count=3)
+  CatalogProduct.objects.filter(kind='panel').update(visible=False)
+  response=self.client.get('/autoconsumo-solar')
+  self.assertNotContains(response,'solar-service.mjs')
+  self.assertContains(response,'data-contact')
  def test_charging_page_combines_public_models_and_one_configuration(self):
   for prefix in ('','/en','/fr','/de','/pt'):
    response=self.client.get(prefix+'/puntos-de-recarga')
