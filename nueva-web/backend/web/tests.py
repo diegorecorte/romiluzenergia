@@ -244,6 +244,18 @@ class WebsiteTests(TestCase):
             self.assertEqual(controls.xpath('.//button/@data-charge'),['mixed','fixed','solar'])
             self.assertTrue(photo.xpath('following::*[@id="energy-description"]'))
 
+    def test_daily_playback_and_appliance_controls_are_localized(self):
+        from lxml import html
+        for lang, label in [('', 'Ver 24 h en 30 s'), ('/en', 'Watch 24 h in 30 s'),
+                            ('/fr', 'Voir 24 h en 30 s'), ('/de', '24 h in 30 s ansehen'),
+                            ('/pt', 'Ver 24 h em 30 s')]:
+            page = html.fromstring(self.client.get(lang+'/asi-funciona').content)
+            self.assertEqual(page.xpath('//*[@data-play-label="start"]/text()'), [label,label])
+            self.assertEqual(page.xpath('//*[@id="energy-hour"]/@max'), ['23'])
+            self.assertEqual(page.xpath('//*[@id="house-day"]//button/@data-load'),
+                             ['1200','2200','1800','1500','750','1000'])
+            self.assertEqual(len(page.xpath('//button[@data-load and @aria-pressed="false"]')),6)
+
     def test_house_equipment_points_are_available(self):
         response=self.client.get('/asi-funciona')
         for key in ['solar','battery','car','backup','grid']:

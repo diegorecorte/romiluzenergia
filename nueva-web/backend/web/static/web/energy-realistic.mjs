@@ -1,5 +1,6 @@
-import {housePower} from './house-power.mjs';
-import {simulateDay,defaults} from './energy-model.mjs';
+import {houseDay} from './house-day.mjs';
+import {housePower} from './house-power.mjs?v=day-1';
+import {simulateDay,defaults} from './energy-model.mjs?v=day-1';
 import {equipment,equipmentContact,equipmentCatalog} from './energy-hotspots.mjs';
 const root=document.querySelector('#energy-experience');
 if(root){
@@ -11,11 +12,23 @@ if(root){
  let mode='day',config={...defaults},loaded=false,custom=false,selectedEquipment=null;
  const f=new Intl.NumberFormat(document.documentElement.lang,{maximumFractionDigits:2});
  const power=n=>f.format(n)+' kW';
- const options=()=>({outage:mode==='outage',backup:backup.checked,zeroExport:mode==='zero'});
+ const options=()=>({outage:mode==='outage',backup:backup.checked,zeroExport:mode==='zero',loads:day.loads()});
  function syncFields(){for(const [key,value] of Object.entries(config))form.elements[key].value=value;}
  const powerPanel=root.querySelector('#house-power');
- const live=housePower(powerPanel,render,power);
+ function chooseHour(value){
+  if(mode==='power'){
+   live.stop();
+   if(!custom){config={...defaults};syncFields();}
+   mode='day';
+  }
+  hour.value=value;
+  if(mode==='day'||mode==='night')mode=value>=7&&value<19?'day':'night';
+  render();
+ }
+ const day=houseDay(root,hour,power,chooseHour,render);
+ const live=housePower(powerPanel,render,power,day);
  function renderFlows(r){
+  day.display(r,mode==='power');
   photo.classList.toggle('is-night',r.hour<7||r.hour>=19);photo.classList.toggle('is-cut',r.cut);
   backup.closest('label').hidden=mode!=='outage';
   for(const button of root.querySelectorAll('[data-energy-mode]'))button.setAttribute('aria-pressed',String(button.dataset.energyMode===mode));
@@ -48,7 +61,7 @@ if(root){
    path.removeAttribute('marker-start');path.removeAttribute('marker-end');
    if(enabled)path.setAttribute(reversed?'marker-start':'marker-end','url(#energy-direction-'+key+')');
   });
-  root.dispatchEvent(new CustomEvent('energy:state',{detail:{...labels,active,reverse,night:r.hour<7||r.hour>=19||r.cut,houseOn:r.home>.001}}));
+  root.dispatchEvent(new CustomEvent('energy:state',{detail:{...labels,active,reverse,hour:r.hour,playback:day.player.state,night:r.hour<7||r.hour>=19||r.cut,houseOn:r.home>.001}}));
  }
  function render(){
   const instant=mode==='power';
@@ -90,6 +103,7 @@ if(root){
   renderFlows(r);
  }
  root.querySelectorAll('[data-energy-mode]').forEach(button=>button.addEventListener('click',()=>{
+  day.player.stop();
   if(mode==='power' && button.dataset.energyMode!=='power')live.stop();
   mode=button.dataset.energyMode;
   if(mode==='power'){render();return;}
@@ -139,9 +153,10 @@ if(root){
   backup.checked=button.dataset.equipmentBackup==='true';
   root.querySelector('[data-energy-mode="outage"]').click();
  }));
- hour.addEventListener('input',()=>{if(mode==='day'||mode==='night')mode=Number(hour.value)>=7&&Number(hour.value)<19?'day':'night';render();});backup.addEventListener('change',render);
+ backup.addEventListener('change',()=>{day.player.pause();render();});
  form.addEventListener('submit',event=>{
   event.preventDefault();if(!form.reportValidity())return;
+  day.player.pause();
   const next={};for(const key of Object.keys(defaults))next[key]=Number(form.elements[key].value);
   try{simulateDay(next);config=next;custom=true;render();root.querySelector('#energy-data-status').textContent='Ejemplo recalculado. Se mantendrán estos parámetros al cambiar de apartado. Son datos simulados, no mediciones reales.';}catch(error){root.querySelector('#energy-data-status').textContent=error.message;}
  });
@@ -149,7 +164,7 @@ if(root){
  function updatePause(){photo.classList.toggle('photo-paused',photoPaused);photoPause.setAttribute('aria-pressed',String(photoPaused));photoPause.textContent=photoPaused?'Reanudar recorridos':'Pausar recorridos';}
  photoPause.addEventListener('click',()=>{photoPaused=!photoPaused;updatePause();});updatePause();
  const explore=root.querySelector('#energy-explore-3d');
- explore.addEventListener('toggle',async()=>{if(!explore.open||loaded)return;loaded=true;try{await import('./energy-3d.mjs');render();}catch(error){root.querySelector('#energy-loading').textContent='No se ha podido abrir la vista 3D. La vista realista y los cálculos siguen disponibles.';}});
+ explore.addEventListener('toggle',async()=>{if(!explore.open||loaded)return;loaded=true;try{await import('./energy-3d.mjs?v=day-1');render();}catch(error){root.querySelector('#energy-loading').textContent='No se ha podido abrir la vista 3D. La vista realista y los cálculos siguen disponibles.';}});
  root.querySelector('#energy-calculation-disclosure').hidden=false;
  const requestedEquipment=new URLSearchParams(location.search).get('equipo');
  if(requestedEquipment&&Object.hasOwn(equipment,requestedEquipment))root.querySelector('[data-equipment="'+requestedEquipment+'"]').click();

@@ -34,3 +34,32 @@ test('Inyección cero limita producción realmente sin crear ni almacenar el sob
  assert.equal(zero.gridExport,0);assert(zero.curtailed>4);assert(zero.pv<zero.availablePV);near(zero.pv,zero.home+zero.charge+zero.car);near(zero.curtailed,open.gridExport);near(zero.stored,open.stored);
  const day=simulateDay(c,{zeroExport:true});assert(simulateDay({...c,batteryKWh:0},{zeroExport:true}).gridImportKWh>0);near(day.availableSolarKWh,day.solarKWh+day.curtailedKWh);
 });
+
+test('Los aparatos solo suman demanda en las horas elegidas y afectan a la reserva posterior',()=>{
+ const loads=Array(24).fill(0);
+ loads[12]=2.2;
+ loads[13]=1.5;
+ const baseline=simulateDay();
+ const study=simulateDay(defaults,{loads});
+ near(study.rows[12].home,baseline.rows[12].home+2.2);
+ near(study.rows[13].home,baseline.rows[13].home+1.5);
+ near(study.consumptionKWh,baseline.consumptionKWh+3.7);
+ assert(study.rows[12].discharge>0);
+ assert(study.rows[13].stored<baseline.rows[13].stored);
+ for(const r of study.rows){
+  near(r.pv+r.discharge+r.gridImport,r.home+r.car+r.charge+r.gridExport);
+ }
+ near(study.initial+study.solarKWh+study.gridImportKWh,study.final+study.consumptionKWh+study.gridExportKWh);
+ const grid=simulateDay({...defaults,batteryKWh:0},{loads});
+ assert(grid.rows[12].gridImport>0);
+});
+test('En un apagón los nuevos aparatos no se alimentan desde el circuito crítico',()=>{
+ const loads=Array(24).fill(0);
+ loads[19]=8.45;
+ const off=simulateDay(defaults,{outage:true,loads}).rows[19];
+ const base=simulateDay(defaults,{outage:true}).rows[19];
+ near(off.home,base.home);
+ near(off.unserved,base.unserved+8.45);
+ for(const invalid of [[1],Array(24).fill(-1),Array(24).fill(Infinity),new Array(24)])
+  assert.throws(()=>simulateDay(defaults,{loads:invalid}));
+});

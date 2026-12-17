@@ -1,7 +1,7 @@
 import {chargingBalance,createMeter} from './charging-balance.mjs?v=3';
 
 // A snapshot, separate from the 24-hour study. No domestic battery or backup.
-export function housePower(panel, render, power) {
+export function housePower(panel, render, power, appliances) {
   const find = selector => panel.querySelector(selector);
   const fields = [...panel.querySelectorAll('input[type="range"]')];
   const meter = createMeter(render);
@@ -17,6 +17,7 @@ export function housePower(panel, render, power) {
       field.setAttribute('aria-valuetext',label);
       find('output[for="'+field.id+'"]').value = label;
     }
+    values.home += appliances.instantKW();
     const balance = chargingBalance({...values,mode,phases:1,capacity:60,start:30});
     const result = meter.read(balance,values.contract,30);
     const off = result.state === 'tripped' || result.state === 'ready';
@@ -54,6 +55,7 @@ export function housePower(panel, render, power) {
   }
   function start(test) {
     meter.stop();
+    appliances.clearInstant();
     mode = test ? 'fixed' : 'mixed';
     for (const field of fields) field.value=field.defaultValue;
     if (test) find('#hp-pv').value=0;
@@ -67,6 +69,7 @@ export function housePower(panel, render, power) {
   find('[data-reduce-load]').addEventListener('click',()=>{
     // Keep the contract unchanged. Stop the EV drawing grid power and reduce the home load.
     mode='solar';
+    appliances.clearInstant();
     find('#hp-home').value=Math.min(find('#hp-home').valueAsNumber,.7);
     render();
     find(panel.dataset.meter==='off'?'[data-reset-icp]':'[data-test-icp]').focus({preventScroll:true});

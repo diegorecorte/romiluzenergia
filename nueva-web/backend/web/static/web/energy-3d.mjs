@@ -81,7 +81,7 @@ function initEnergy(root) {
     const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);meshes.push(m);return m;
   }
   function cylinder(top,bottom,height,material,x,y,z,parent=scene){const m=new THREE.Mesh(new THREE.CylinderGeometry(top,bottom,height,20),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
-  function cable(points,material,radius=.035,parent=scene){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));const m=new THREE.Mesh(new THREE.TubeGeometry(curve,40,radius,8,false),material);parent.add(m);return curve;}
+  function cable(points,material,radius=.035,parent=scene){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));const m=new THREE.Mesh(new THREE.TubeGeometry(curve,40,radius,8,false),material);parent.add(m);return m;}
   function labelTexture(text,bg='#f1f1e9',ink='#064e83'){
     const c=document.createElement('canvas');c.width=512;c.height=256;const ctx=c.getContext('2d');ctx.fillStyle=bg;ctx.fillRect(0,0,512,256);ctx.fillStyle=ink;ctx.textAlign='center';ctx.font='bold 56px Arial';ctx.fillText(text,256,145);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshStandardMaterial({map:tex,roughness:.7});
   }
@@ -142,16 +142,18 @@ function initEnergy(root) {
   roundedBox(1.56,.08,1.5,.1,paint,0,1.66,-.28,car);
   box(1.3,.09,.04,darkMetal,0,.8,2.17,car);
   for(const x of [-.74,.74]){box(.48,.1,.06,standard('#e9f2ee',.25),x,.89,2.19,car);box(.45,.08,.05,standard('#ab2525',.35),x,.86,-2.18,car);}
+  const wheels=[];
   for(const x of [-1.03,1.03])for(const z of [-1.32,1.32]){
-    const wheel=cylinder(.39,.39,.22,standard('#202323',.9),x,.46,z,car);wheel.rotation.z=Math.PI/2;
-    const hub=cylinder(.24,.24,.24,silver,x,.46,z,car);hub.rotation.z=Math.PI/2;
-    for(let i=0;i<5;i++){const spoke=box(.25,.045,.38,darkMetal,x,.46,z,car);spoke.rotation.x=i*Math.PI/5;}
+    const axle=new THREE.Group();car.add(axle);wheels.push(axle);axle.position.set(x,.46,z);
+    const wheel=cylinder(.39,.39,.22,standard('#202323',.9),0,0,0,axle);wheel.rotation.z=Math.PI/2;
+    const hub=cylinder(.24,.24,.24,silver,0,0,0,axle);hub.rotation.z=Math.PI/2;
+    for(let i=0;i<5;i++){const spoke=box(.25,.045,.38,darkMetal,0,0,0,axle);spoke.rotation.x=i*Math.PI/5;}
   }
   for(const x of [-1.1,1.1]){box(.18,.11,.28,paint,x,1.19,.55,car);box(.02,.08,.2,glass,x*1.04,1.2,.55,car);}
   // Cargador y cable físico hasta el coche.
   box(.22,1.1,.22,darkMetal,4.45,.55,4.25);roundedBox(.48,.65,.22,.08,standard('#f1f3f1'),4.45,1.4,4.25,scene);
   box(.27,.23,.02,darkMetal,4.45,1.47,4.38);
-  cable([[4.64,1.26,4.35],[4.95,.32,4.5],[5.23,.24,4.25],[5.26,.91,3.9]],standard('#161c20'),.035);
+  const chargingCable=cable([[4.64,1.26,4.35],[4.95,.32,4.5],[5.23,.24,4.25],[5.26,.91,3.9]],standard('#161c20'),.035);
   // Vegetación y cerramiento de parcela.
   const leaf=standard('#5d7750',.95);
   function tree(x,z,height){
@@ -186,10 +188,24 @@ function initEnergy(root) {
     group.renderOrder=5;flows[key]={group,curve,dots};
   }
   const interior=new THREE.PointLight('#ffd193',0,8,2);interior.position.set(-2,2,2);scene.add(interior);
+  let arrival=0;
+  function park(offset){
+    car.position.z=3.15+offset;
+    for(const axle of wheels)axle.rotation.x=offset/.39;
+  }
   syncScene=()=>{
-    const night=state.night;
-    scene.background.set(night?'#182a3d':'#e6edf2');scene.fog.color.copy(scene.background);
-    hemi.intensity=night?.42:2.5;sun.intensity=night?.35:4;fill.intensity=night?.22:.7;
+    const night=state.night, hour=state.hour??12;
+    const daylight=Math.max(0,Math.sin((hour+.5-7)*Math.PI/12));
+    const moving=state.playback==='playing'||state.playback==='paused';
+    const arriving=moving && hour===9;
+    if(!arriving)arrival=0;
+    car.visible=!moving||hour>=10||(arriving&&!paused);
+    chargingCable.visible=car.visible&&!arriving;
+    park(arriving ? 5.2*(1-arrival)**2 : 0);
+    scene.background.set(night?'#182a3d':daylight<.4?'#f4ccb0':'#e6edf2');scene.fog.color.copy(scene.background);
+    sun.position.set((hour-13)*2.1,3+13*daylight,9);
+    sun.color.set(night?'#b9d1ff':daylight<.4?'#ffbf81':'#fff1da');
+    hemi.intensity=night?.42:1.6+.9*daylight;sun.intensity=night?.35:1+3*daylight;fill.intensity=night?.22:.7;
     renderer.toneMappingExposure=night?1.05:1.25;
     windowLight.emissiveIntensity=state.houseOn&&night?1.7:0;
     interior.intensity=state.houseOn&&night?8:0;
@@ -205,6 +221,10 @@ function initEnergy(root) {
     if(document.hidden||!visible){last=time;return;}
     const delta=last?Math.min((time-last)/1000,.05):0;last=time;
     if(!paused)phase+=delta*.32;
+    if(!paused&&state.playback==='playing'&&state.hour===9&&arrival<1){
+      arrival=Math.min(1,arrival+delta/1.15);
+      park(5.2*(1-arrival)**2);
+    }
     for(const [key,flow] of Object.entries(flows)){
       if(!flow.group.visible)continue;
       flow.dots.forEach((dot,i)=>{let t=(phase+i/flow.dots.length)%1;if(state.reverse.includes(key))t=1-t;dot.position.copy(flow.curve.getPointAt(t));});

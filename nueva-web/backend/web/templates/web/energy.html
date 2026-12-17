@@ -1,4 +1,4 @@
-{% extends 'web/base.html' %}{% load static %}{% block title %}Así funciona una vivienda con energía solar{% endblock %}{% block description %}Explora una vivienda en 3D con placas solares, batería y coche eléctrico. Compara autoconsumo, excedentes a la red, inyección cero y respaldo ante un corte de suministro.{% endblock %}{% block content %}<link rel="stylesheet" href="{% static 'web/energy-layout.css' %}?v=power-1">
+{% extends 'web/base.html' %}{% load static %}{% block title %}Así funciona una vivienda con energía solar{% endblock %}{% block description %}Explora una vivienda en 3D con placas solares, batería y coche eléctrico. Compara autoconsumo, excedentes a la red, inyección cero y respaldo ante un corte de suministro.{% endblock %}{% block content %}<link rel="stylesheet" href="{% static 'web/energy-layout.css' %}?v=day-1">
 <section class="wrap section energy-experience" id="energy-experience" data-contact-url="{% url 'contact' %}" data-catalog-url="{% url 'catalog' %}">
   <p class="eyebrow">ROMILUZ · TU INSTALACIÓN, PASO A PASO</p>
   <h1>Así se vive una casa con energía solar.</h1>
@@ -6,9 +6,13 @@
   <div class="energy-example-label"><strong>EJEMPLO DE VIVIENDA · DATOS SIMULADOS</strong><span>Imagen ilustrativa generada · Potencias simuladas.</span></div>
   <ul class="energy-legend" aria-label="Colores de los recorridos de energía"><li data-energy-channel="solar"><span class="energy-color-key" aria-hidden="true"></span>Placas solares</li><li data-energy-channel="grid"><span class="energy-color-key" aria-hidden="true"></span>Red eléctrica</li><li data-energy-channel="home"><span class="energy-color-key" aria-hidden="true"></span>Vivienda</li><li data-energy-channel="car"><span class="energy-color-key" aria-hidden="true"></span>Coche eléctrico</li><li data-energy-channel="battery"><span class="energy-color-key" aria-hidden="true"></span>Batería</li></ul>
   <p class="energy-explore-prompt"><strong>Explora la vivienda:</strong> pulsa las placas, el inversor, la batería, el coche, el cuadro o la red eléctrica para ver qué aporta cada equipo.</p>
+  <div id="dia"></div>
   <div class="energy-visual-panel" id="potencia" aria-label="Representación y lecturas de energía">
   <div class="energy-photograph energy-flow-layout" id="energy-photo">
     <img src="{% static 'assets/vivienda-realista.webp' %}" alt="Imagen ilustrativa generada de una vivienda mediterránea con paneles, batería mural y coche eléctrico conectado por cable.">
+    <div class="day-light" aria-hidden="true"></div>
+    <div class="day-windows" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="day-clock" aria-hidden="true"><b data-day-clock>12:00</b></div>
     <div class="energy-meter-pillar" aria-hidden="true"><img src="{% static 'assets/contador-monolito.webp' %}" alt="" width="1024" height="1536" loading="lazy"></div>
     <button type="button" class="photo-pause" id="energy-photo-pause" aria-pressed="false">Pausar recorridos</button>
     <svg class="photo-flows" viewBox="0 0 1000 563" preserveAspectRatio="none" aria-hidden="true"><defs><marker id="energy-direction-solar" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="18" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9 Z" fill="var(--energy-solar)"/></marker><marker id="energy-direction-home" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="18" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9 Z" fill="var(--energy-home)"/></marker><marker id="energy-direction-battery" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="18" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9 Z" fill="var(--energy-battery)"/></marker><marker id="energy-direction-car" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="18" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9 Z" fill="var(--energy-car)"/></marker><marker id="energy-direction-grid" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="18" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9 Z" fill="var(--energy-grid)"/></marker></defs>    <path class="photo-flow" data-photo-flow="solar" d="M740 190 V250 H553 V285"/>
@@ -40,6 +44,7 @@
       <button type="button" class="energy-mode" data-energy-mode="outage" aria-pressed="false">Corte de red</button>
       <button type="button" class="energy-mode" data-energy-mode="power" aria-pressed="false" aria-controls="house-power">Potencia y recarga</button>
     </div>
+    {% include 'web/house_day.html' %}
     {% include 'web/house_power.html' %}
     <label class="energy-backup" hidden><input type="checkbox" id="energy-backup" checked> Sistema de backup compatible</label>
   </div>
@@ -57,9 +62,14 @@
   <noscript><p><a href="{% url 'catalog' %}">Ver el catálogo de placas, inversores, baterías y puntos de recarga</a>.</p></noscript>
 
   <p class="note energy-flow-caption">Las líneas animadas y las flechas muestran el sentido de la energía. Azul hacia el contador: exportando; azul hacia el inversor: importando. El trazado azul atenuado indica la conexión sin intercambio y se oculta durante el corte de red. Los valores son medias horarias simuladas.</p>
-  <label class="energy-hour-control" for="energy-hour">Hora del ejemplo: <strong id="energy-hour-label">12:00–13:00</strong><input type="range" min="0" max="23" value="12" step="1" id="energy-hour"><span>00:00 <span>23:00</span></span></label>
-  <details class="energy-data-details"><summary>Adaptar los datos de la vivienda</summary><form id="energy-data"><label>Potencia de placas (kWp)<input name="pvKW" type="number" min="0.5" max="20" step="0.1" value="4.4" required></label><label>Batería (kWh)<input name="batteryKWh" type="number" min="0" max="40" step="0.1" value="10" required></label><label>Consumo diario de la casa (kWh), sin coche<input name="dailyKWh" type="number" min="2" max="80" step="0.1" value="14" required></label><label>Potencia durante la carga del coche (kW)<input name="carKW" type="number" min="1.4" max="11" step="0.1" value="2.3" required></label><label>Energía que necesita el coche ese día (kWh)<input name="carNeedKWh" type="number" min="0" max="60" step="0.1" value="8" required></label><div><button class="button" type="submit">Recalcular ejemplo</button><p class="note" id="energy-data-status" role="status">Valores de partida ilustrativos. Puedes sustituirlos por las características de tu vivienda; el resultado seguirá siendo una simulación.</p></div></form></details>
+  <details class="energy-data-details"><summary>Adaptar los datos de la vivienda</summary><form id="energy-data"><label>Potencia de placas (kWp)<input name="pvKW" type="number" min="0.5" max="20" step="0.1" value="4.4" required></label><label>Batería (kWh)<input name="batteryKWh" type="number" min="0" max="40" step="0.1" value="10" required></label><label>Consumo base diario (kWh), sin coche ni aparatos añadidos<input name="dailyKWh" type="number" min="2" max="80" step="0.1" value="14" required></label><label>Potencia durante la carga del coche (kW)<input name="carKW" type="number" min="1.4" max="11" step="0.1" value="2.3" required></label><label>Energía que necesita el coche ese día (kWh)<input name="carNeedKWh" type="number" min="0" max="60" step="0.1" value="8" required></label><div><button class="button" type="submit">Recalcular ejemplo</button><p class="note" id="energy-data-status" role="status">Valores de partida ilustrativos. Puedes sustituirlos por las características de tu vivienda; el resultado seguirá siendo una simulación.</p></div></form></details>
   <details class="energy-3d-details" id="energy-explore-3d"><summary>También puedes explorar el modelo 3D</summary><p class="note">El modelo 3D anterior es una representación geométrica distinta de la imagen ilustrativa. Ambos explican los mismos escenarios; no representan una vivienda real monitorizada.</p>
+  <div class="day-3d-controls"><button class="day-play" data-day-play type="button">
+    <span data-play-label="start">Ver 24 h en 30 s</span>
+    <span data-play-label="playing" hidden>Pausar el día</span>
+    <span data-play-label="paused" hidden>Continuar el día</span>
+    <span data-play-label="end" hidden>Repetir el día</span>
+  </button><b data-day-clock>12:00</b></div>
   <div class="energy-stage" id="energy-stage" aria-label="Escena interactiva de una vivienda con placas solares, batería y coche eléctrico">
     <img class="energy-fallback" id="energy-fallback" src="{% static 'assets/financiacion.webp' %}" alt="Vivienda con paneles solares. La escena tridimensional se carga a continuación.">
     <div class="energy-loading" id="energy-loading" role="status">Preparando la vivienda en 3D…</div>

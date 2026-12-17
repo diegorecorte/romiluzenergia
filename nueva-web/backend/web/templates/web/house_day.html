@@ -1,0 +1,55 @@
+<div id="house-day">
+  <div class="day-transport">
+    <button class="day-play" data-day-play type="button">
+      <span data-play-label="start">Ver 24 h en 30 s</span>
+      <span data-play-label="playing" hidden>Pausar el día</span>
+      <span data-play-label="paused" hidden>Continuar el día</span>
+      <span data-play-label="end" hidden>Repetir el día</span>
+    </button>
+    <label class="energy-hour-control" for="energy-hour">
+      <span class="sr-only">Hora del ejemplo</span>
+      <strong id="energy-hour-label">12:00–13:00</strong>
+      <input type="range" min="0" max="23" value="12" step="1" id="energy-hour">
+      <span class="day-ticks" aria-hidden="true"></span>
+    </label>
+    <button type="button" class="day-reset" data-day-reset>Desde las 00:00</button>
+  </div>
+  <div class="day-load-title">
+    <strong>Electrodomésticos</strong>
+    <span><span>Consumo total de la casa</span> <b data-house-load></b></span>
+  </div>
+  <div class="day-loads" role="group" aria-label="Electrodomésticos">
+    <button type="button" data-load="1200" aria-pressed="false">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="4" width="28" height="14" rx="3"/><path d="M6 17v-4h20v4M23 8h3M10 21c0 3-2 5-5 5m11-5v7m6-7c0 3 2 5 5 5"/></svg>
+      <span>Aire acondicionado</span><small></small>
+    </button>
+    <button type="button" data-load="2200" aria-pressed="false">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="2" width="24" height="28" rx="3"/><path d="M4 10h24M9 6h1m5 0h2m5 0h1M9 14h14v11H9zM12 17h8"/></svg>
+      <span>Horno</span><small></small>
+    </button>
+    <button type="button" data-load="1800" aria-pressed="false">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="3" width="28" height="26" rx="3"/><circle cx="11" cy="12" r="5"/><circle cx="23" cy="10" r="3"/><circle cx="22" cy="21" r="4"/><path d="M7 23h6"/></svg>
+      <span>Vitrocerámica</span><small></small>
+    </button>
+    <button type="button" data-load="1500" aria-pressed="false">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="2" width="18" height="23" rx="6"/><path d="M12 25v5m8-5v5M16 7c-1 2-4 5-4 7a4 4 0 0 0 8 0c0-2-3-5-4-7z"/></svg>
+      <span>Termo eléctrico</span><small></small>
+    </button>
+    <button type="button" data-load="750" aria-pressed="false">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 20V6a3 3 0 0 1 6 0m4 14V6a3 3 0 0 1 6 0M9 10h10M9 15h10M2 21q4 4 8 0t8 0t8 0l4 2M2 27q4 4 8 0t8 0t8 0l4 2"/></svg>
+      <span>Depuradora de piscina</span><small></small>
+    </button>
+    <button type="button" data-load="1000" aria-pressed="false">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="2" width="22" height="28" rx="3"/><path d="M5 10h22M9 6h5m8 0h1M10 20q3-3 6 0t6 0"/><circle cx="16" cy="19.5" r="6.5"/></svg>
+      <span>Lavadora</span><small></small>
+    </button>
+  </div>
+  <div class="day-load-note">
+    <span data-load-note="hour">Cada aparato suma su potencia durante la hora elegida. Las marcas verdes indican las horas programadas.</span>
+    <span data-load-note="power" hidden>Los aparatos se suman al consumo base. Prueba a encender varios y observa el ICP.</span>
+    <span data-load-note="cut" hidden>Durante el corte, estos aparatos quedan fuera del circuito de respaldo.</span>
+    <span data-load-note="off" hidden>El ICP ha cortado el suministro. Apaga aparatos para reducir la demanda.</span>
+    <button data-clear-day type="button" hidden>Borrar programación</button>
+    <button data-clear-loads type="button" hidden>Apagar todos</button>
+  </div>
+</div>
